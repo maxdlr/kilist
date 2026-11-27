@@ -95,7 +95,9 @@ const fr: CalmText = {
     suggestions: "Suggestions",
     suggestionsAria: "Suggérer ce qui vient d'habitude après",
     howAria: "Comment ça marche",
-    rowHelp: "← Plus tard · Acheté →\nMaintiens : renommer.",
+    swipeLater: "Plus tard",
+    swipeBought: "Acheté",
+    rowHelp: "Maintiens : renommer.",
     tripLine: (bought: number, left: number) =>
       `${bought} dans le panier · ${left} à prendre`,
     sectionCount: (done: number, total: number) => `${done} / ${total}`,

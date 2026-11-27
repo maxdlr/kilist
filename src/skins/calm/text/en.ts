@@ -93,7 +93,9 @@ const en = {
     suggestions: "Suggestions",
     suggestionsAria: "Suggest what usually comes next",
     howAria: "How it works",
-    rowHelp: "← Next time · Bought →\nTap: select. Hold: rename.",
+    swipeLater: "Next time",
+    swipeBought: "Bought",
+    rowHelp: "Tap: select. Hold: rename.",
     tripLine: (bought: number, left: number) =>
       `${bought} in the basket · ${left} to go`,
     sectionCount: (done: number, total: number) => `${done} / ${total}`,

@@ -71,12 +71,10 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
   });
 
   const running = view.running;
-  const tone = running ? "ink" : "ground";
-  const L = C.shopList;
-  const head = running ? L.header.running : L.header.idle;
+  const tone = "ground";
+  const head = C.shopList.header.idle;
   const selecting = run.selected.length > 0;
-  const flipped = skin.statusBarOnGround === "dark" ? "light" : "dark";
-  useStatusBarStyle(running ? flipped : skin.statusBarOnGround);
+  useStatusBarStyle(skin.statusBarOnGround);
 
   const sections = view.sections;
   const withOpen = sections.filter((section) => leftIn(section) > 0);
@@ -218,7 +216,7 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
 
   const dock = selecting ? (
     <>
-      <CText size={skin.type.label} weight="semibold" color={running ? C.onFill : C.text} accessibilityLiveRegion="polite">
+      <CText size={skin.type.label} weight="semibold" color={C.text} accessibilityLiveRegion="polite">
         {common.shop.selected(run.selected.length)}
       </CText>
       <CButton tone={tone} variant="secondary" label={T.shop.later} onPress={run.buyLater} />
@@ -257,7 +255,7 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
     <View style={styles.flex} onTouchStart={() => setTouches((count) => count + 1)}>
       <Screen padded={false} flushTop dock={dock} dockTone={tone} dockMode={selecting ? "select" : tone}>
         <View style={styles.flex}>
-          <View style={[styles.head, { paddingTop: screenTop(skin, insets.top) }, running && styles.headInk, TINT]}>
+          <View style={[styles.head, { paddingTop: screenTop(skin, insets.top) }, TINT]}>
             <View style={running ? styles.flex : styles.titles}>
               <CText
                 weight="semibold"
@@ -279,11 +277,10 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
                 </CText>
                 {running && (
                   <View style={styles.toggle}>
-                    <CText size={skin.type.caption} color={L.header.running.toggleLabel} importantForAccessibility="no">
+                    <CText size={skin.type.caption} color={head.subtitle} importantForAccessibility="no">
                       {T.shop.suggestions}
                     </CText>
                     <CSwitch
-                      tone="ink"
                       value={view.suggesting}
                       onChange={view.setSuggesting}
                       label={T.shop.suggestionsAria}
@@ -294,7 +291,12 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
             </View>
             {!running && (
               <View style={styles.help}>
-                <HelpTip text={T.shop.rowHelp} accessibilityLabel={T.shop.howAria} activity={touches} lines={3} />
+                <HelpTip
+                  text={T.shop.rowHelp}
+                  swipe={{ left: T.shop.swipeLater, right: T.shop.swipeBought }}
+                  accessibilityLabel={T.shop.howAria}
+                  activity={touches}
+                />
               </View>
             )}
           </View>
@@ -335,7 +337,7 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
             />
           </View>
           {view.suggestion && (
-            <View style={[styles.pinned, running && styles.pinnedInk, TINT]}>
+            <View style={[styles.pinned, TINT]}>
               <AisleGroup
                 kind="next"
                 label={T.shop.usuallyNext}
@@ -382,7 +384,6 @@ const createStyles = (s: Skin, L = calmColors(s).shopList) =>
       paddingBottom: s.spacing.stack,
       paddingHorizontal: s.spacing.gutter,
     },
-    headInk: { backgroundColor: L.header.running.fill },
     titles: { flexShrink: 0 },
     subline: { alignItems: "center", flexDirection: "row", gap: s.spacing.inline },
     toggle: { alignItems: "center", flexDirection: "row", gap: s.spacing.small },
@@ -405,7 +406,6 @@ const createStyles = (s: Skin, L = calmColors(s).shopList) =>
       paddingHorizontal: s.spacing.stack,
       paddingTop: s.spacing.small,
     },
-    pinnedInk: { backgroundColor: L.next.running.fill, borderTopColor: L.next.running.line },
     nextRow: { borderRadius: s.shape.radius / 2, overflow: "hidden" },
   });
 

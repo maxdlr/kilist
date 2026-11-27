@@ -1,5 +1,5 @@
 import Press from "@/components/elements/Press";
-import { InfoCircleIcon, InfoCircleSolidIcon } from "@/components/icons";
+import { ArrowLeftIcon, ArrowRightIcon, InfoCircleIcon, InfoCircleSolidIcon } from "@/components/icons";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
 import AnimationService from "@/services/animation";
 import type { Skin } from "@/skins/types";
@@ -17,15 +17,18 @@ import { CText } from "./CText";
 
 const HINT_SLIDE = 28;
 const AUTO_SHOW_MS = 5000;
+const HINT_SIZE = 12;
+const ARROW_SIZE = 16;
 
 type Props = {
   text: string;
   accessibilityLabel: string;
   activity?: unknown;
   lines?: number;
+  swipe?: { left: string; right: string };
 };
 
-export const HelpTip = ({ text, accessibilityLabel, activity, lines = 2 }: Props) => {
+export const HelpTip = ({ text, accessibilityLabel, activity, lines = 2, swipe }: Props) => {
   const skin = useSkin();
   const C = useCalmColors();
   const styles = useSkinStyles(createStyles);
@@ -86,8 +89,17 @@ export const HelpTip = ({ text, accessibilityLabel, activity, lines = 2 }: Props
         importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
         style={[styles.hint, hintStyle]}
       >
+        {swipe && (
+          <View style={styles.swipe} accessible accessibilityLabel={`${swipe.left}, ${swipe.right}`}>
+            <ArrowLeftIcon size={ARROW_SIZE} color={C.textSoft} strokeWidth={1.8} />
+            <CText size={HINT_SIZE} color={C.textSoft} numberOfLines={1} style={styles.swipeText}>
+              {`${swipe.left} · ${swipe.right}`}
+            </CText>
+            <ArrowRightIcon size={ARROW_SIZE} color={C.textSoft} strokeWidth={1.8} />
+          </View>
+        )}
         <CText
-          size={12}
+          size={HINT_SIZE}
           color={C.textSoft}
           accessibilityLiveRegion="polite"
           numberOfLines={lines}
@@ -135,6 +147,14 @@ const createStyles = (s: Skin) =>
     },
     hint: { flexShrink: 1, minWidth: 0 },
     hintText: { textAlign: "right" },
+    swipe: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: s.spacing.tight,
+      justifyContent: "flex-end",
+      minWidth: 0,
+    },
+    swipeText: { flexShrink: 1 },
     info: {
       alignItems: "center",
       height: s.size.button.xs,
