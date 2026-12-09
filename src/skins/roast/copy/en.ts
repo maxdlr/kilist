@@ -306,6 +306,7 @@ const roastCopy = {
     sectionLine: (count: number) => `${count} TICKETS. EVERY SWIPE PRINTS MORE.`,
     locked: (count: number) => `LOCKED · ${count} TO GO`,
     needsAccount: "LOCKED · ACCOUNT NEEDED",
+    needsFirst: (name: string) => `LOCKED · GET ${name.toUpperCase()} FIRST`,
     buy: (price: string) => `BUY IT · ${price}`,
     storeSoon: "THE STORE ISN'T OPEN YET. SWIPE INSTEAD.",
     earnHint: "PLAY TODAY'S 10. TICKETS DON'T PRINT THEMSELVES.",

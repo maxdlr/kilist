@@ -32,6 +32,7 @@ export const colors = {
   // clay: "#D49A8F",
   veil: transparentColor(base[100], 0.5),
   coral: "#FF9A88",
+  gold: "#FFB443",
 };
 
 export const elements: CalmElements = {
@@ -52,6 +53,7 @@ export const elements: CalmElements = {
   negative: base[5],
   danger: colors.coral,
   success: colors.sage500,
+  premium: colors.gold,
   pendingDot: foods[30],
   barMaybe: foods[50],
   levels: {

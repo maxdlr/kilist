@@ -100,7 +100,7 @@ const UserScreen = () => {
               key={skin.prizeId}
               first={index === 0}
               label={skin.name}
-              sub={wearing ? "Wearing" : skin.owned ? (unlock ? `Unlocked · ${SOURCE[unlock.source]}` : "Free") : `Locked · ${skin.price} points`}
+              sub={wearing ? "Wearing" : skin.owned ? (unlock ? `Unlocked · ${SOURCE[unlock.source]}` : skin.price > 0 ? "With premium" : "Free") : `Locked · ${skin.price} points`}
               right={
                 <View style={styles.rowActions}>
                   {unlock && (
@@ -143,6 +143,49 @@ const UserScreen = () => {
             />
           );
         })}
+      </ASection>
+
+      <ASection title="Premium" note="A gift: premium features open right away, Versus included. Taking it back puts them on Calm if they wear a skin they don't own.">
+        <ARow
+          first
+          label="Premium"
+          sub={
+            user.premium.forEveryone
+              ? "On for everyone right now"
+              : user.premium.source
+                ? `Active · ${SOURCE[user.premium.source]} · ${when(user.premium.at)}`
+                : "Not premium"
+          }
+          right={
+            user.premium.source ? (
+              <AButton
+                variant="text"
+                label="Take back"
+                onPress={() =>
+                  setConfirm({
+                    title: `Take premium back from ${user.username}?`,
+                    line: "They lose the premium features. Their points and bought skins don't change.",
+                    action: "Take it back",
+                    onConfirm: () => run("delete", "/premium", undefined, "Premium taken back"),
+                  })
+                }
+              />
+            ) : (
+              <AButton
+                label="Give"
+                onPress={() =>
+                  setConfirm({
+                    title: `Give premium to ${user.username}?`,
+                    line: "Free for them. Logged as a gift.",
+                    tone: "primary",
+                    action: "Give premium",
+                    onConfirm: () => run("post", "/premium", undefined, `${user.username} is now premium`),
+                  })
+                }
+              />
+            )
+          }
+        />
       </ASection>
 
       <ASection title="Points">

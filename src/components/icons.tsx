@@ -56,6 +56,13 @@ const sized = (Base: ComponentType<SvgProps>): Icon => {
   return Sized;
 };
 
+export const LockIcon = ({ color, size = 16 }: { color: string; size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Rect x={5} y={10.5} width={14} height={10} rx={2} stroke={color} strokeWidth={2} />
+    <Path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
+  </Svg>
+);
+
 export const ArcadeIcon = sized(ArcadeBase);
 export const ArrowDownIcon = sized(ArrowDownBase);
 export const ArrowLeftIcon = sized(ArrowLeftBase);

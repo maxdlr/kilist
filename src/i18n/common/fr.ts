@@ -331,6 +331,14 @@ const fr: CommonText = {
     } as Record<string, string>,
     prizesAria: "Ouvrir le comptoir des lots",
   },
+  premium: {
+    tag: "Premium",
+    lockAria: (feature: string) => `${feature}, réservé à Premium. Ouvre Premium.`,
+    title: "Premium",
+    line: "Profite de tout ce que Kilist propose.",
+    perks: ["Le style Versus, sans les points", "Ta propre couleur d'appli"],
+    soon: "Premium n'est pas encore disponible. Ça arrive bientôt.",
+  },
   looks: {
     discover: "Découvrir",
     preview: "Aperçu",

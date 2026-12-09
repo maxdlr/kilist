@@ -20,6 +20,7 @@ const colors = {
   sage500: "#7FA982",
   sage300: "#B9D1B2",
   coral: "#FF9A88",
+  gold: "#FFB443",
 };
 
 export const readableBase = (hex: string) => {
@@ -61,6 +62,7 @@ export const customElements = (color: string): CalmElements => {
     negative: base[5],
     danger: colors.coral,
     success: colors.sage500,
+    premium: colors.gold,
     pendingDot: foods[30],
     barMaybe: foods[50],
     levels: {

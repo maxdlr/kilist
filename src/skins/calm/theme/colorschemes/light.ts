@@ -22,6 +22,7 @@ export const colors = {
   clay: "#D49A8F",
   veil: "rgba(35,34,31,0.32)",
   brick: "#A8432F",
+  gold: "#9A6510",
 };
 
 const foods = generateColorGradient(colors.ink, colors.paper);
@@ -44,6 +45,7 @@ export const elements: CalmElements = {
   negative: colors.ink,
   danger: colors.brick,
   success: colors.sage600,
+  premium: colors.gold,
   pendingDot: colors.sage600,
   barMaybe: colors.stone400,
   levels: {

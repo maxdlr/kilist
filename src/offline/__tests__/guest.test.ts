@@ -1,3 +1,4 @@
+import type { CatalogPrize } from "../types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryDb } from "../memoryDb";
 
@@ -151,6 +152,15 @@ describe("guest mode", () => {
     expect(() => call("post", "prizes/skin:versus/redeem")).toThrow();
     expect(() => call("put", "me/skin", { skin: "versus" })).toThrow();
     expect(store.getState()!.prizes.balance).toBe(5000);
+  });
+
+  it("won't unlock a skin before the one it requires", () => {
+    start([...PRIZES, { id: "skin:next", kind: "skin", skin: "next", price: 1000, requires: "skin:roast" }] as CatalogPrize[]);
+    store.getState()!.prizes.balance = 3000;
+
+    expect(() => call("post", "prizes/skin:next/redeem")).toThrow();
+    call("post", "prizes/skin:roast/redeem");
+    expect(call("post", "prizes/skin:next/redeem").balance).toBe(1000);
   });
 
   it("keeps a bought skin when the catalogue refreshes", () => {

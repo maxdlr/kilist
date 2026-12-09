@@ -49,6 +49,7 @@ const roast: SkinSource = {
     alert: orange,
     onAlert: ink,
     success: acid,
+    premium: "#FFC93C",
     levels: {
       1: acid,
       2: "#EEFF9E",

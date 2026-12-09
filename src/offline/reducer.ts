@@ -297,7 +297,8 @@ export const applyOp = (state: LocalState, op: Op): any => {
       const prize = state.prizes.prizes.find((entry) => entry.id === payload.prizeId);
       const reserved = state.prizes.reserved ?? 0;
       const funds = state.prizes.balance - (prize?.accountOnly ? reserved : 0);
-      if (!prize || prize.owned || funds < prize.price) return null;
+      const required = prize?.requires ? state.prizes.prizes.find((entry) => entry.id === prize.requires) : null;
+      if (!prize || prize.owned || funds < prize.price || required?.owned === false) return null;
       if (!prize.accountOnly) state.prizes.reserved = Math.max(0, reserved - prize.price);
       prize.owned = true;
       prize.wearable = true;

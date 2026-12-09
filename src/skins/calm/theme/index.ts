@@ -107,6 +107,7 @@ type CalmBase = {
   negative: string;
   danger: string;
   success: string;
+  premium: string;
   pendingDot: string;
   barMaybe: string;
   levels: Record<LevelNumber, string>;
@@ -169,6 +170,7 @@ const paintOf = (e: CalmElements, em = onPanel(e)): SkinPaint => ({
     alert: e.fill,
     onAlert: e.onFill,
     success: e.success,
+    premium: e.premium,
     levels: e.levels,
     onLevel: e.onLevel,
     sheets: [

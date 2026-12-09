@@ -54,6 +54,7 @@ export default function AppTabs() {
       <Tabs.Screen name="account" />
       <Tabs.Screen name="looks" />
       <Tabs.Screen name="look-preview" />
+      <Tabs.Screen name="premium" />
       <Tabs.Screen name="admin" options={roomForTabBar} />
     </Tabs>
   );

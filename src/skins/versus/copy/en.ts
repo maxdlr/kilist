@@ -295,6 +295,7 @@ const versusCopy: RoastCopy = {
     sectionLine: (count: number) => `${count} tickets. Every answer in a race earns more.`,
     locked: (count: number) => `Locked · ${count} to go`,
     needsAccount: "Locked · account needed",
+    needsFirst: (name: string) => `Locked · unlock ${name} first`,
     buy: (price: string) => `Buy · ${price}`,
     storeSoon: "The store isn't open yet. Race for it instead.",
     earnHint: "Run today's race to earn tickets.",

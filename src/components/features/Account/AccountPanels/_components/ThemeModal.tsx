@@ -5,6 +5,7 @@ import { ThemedText } from "@/components/elements/ThemedText";
 import Title from "@/components/elements/Title";
 import common from "@/i18n/common";
 import Press from "@/components/elements/Press";
+import { openPremium, PremiumTag, usePremium, usePremiumFade } from "@/components/features/Premium/PremiumLock";
 import { getLang } from "@/i18n";
 import { useSkin, useSkinStyles, useSkinSwitch } from "@/providers/SkinProvider";
 import { findSkin } from "@/skins";
@@ -22,15 +23,19 @@ const ThemeCard = ({
   skinId,
   theme,
   current,
+  gated,
   onPress,
 }: {
   skinId: string;
   theme: ThemeEntry;
   current: boolean;
+  gated: boolean;
   onPress: () => void;
 }) => {
   const skin = useSkin();
   const styles = useSkinStyles(createStyles);
+  const fade = usePremiumFade();
+  const faded = gated && fade;
   const look = findSkin(skinId, getLang(), theme.id, theme.color);
   const colors = look.colors;
   const caption = current ? common.themeCurrent : theme.custom ? common.themeCustomEdit : null;
@@ -39,9 +44,11 @@ const ThemeCard = ({
     <Press
       accessibilityRole="radio"
       accessibilityState={{ selected: current }}
-      accessibilityLabel={`${theme.name}${current ? `, ${common.themeCurrent}` : ""}${
-        theme.custom ? `, ${common.themeCustomEdit}` : ""
-      }`}
+      accessibilityLabel={
+        gated
+          ? common.premium.lockAria(theme.name)
+          : `${theme.name}${current ? `, ${common.themeCurrent}` : ""}${theme.custom ? `, ${common.themeCustomEdit}` : ""}`
+      }
       onPress={onPress}
       style={withPressed([
         styles.card,
@@ -54,7 +61,7 @@ const ThemeCard = ({
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.swatch, { backgroundColor: colors.ground, borderColor: skin.panel.line }]}
+        style={[styles.swatch, { backgroundColor: colors.ground, borderColor: skin.panel.line }, faded]}
       >
         <View style={styles.levels}>
           {LEVELS.map((level) => (
@@ -73,10 +80,12 @@ const ThemeCard = ({
         />
       </View>
       <View style={styles.text}>
-        <ThemedText size={skin.type.lead} color={skin.panel.title} numberOfLines={1}>
+        <ThemedText size={skin.type.lead} color={skin.panel.title} numberOfLines={1} style={faded}>
           {theme.name}
         </ThemedText>
-        {caption && (
+        {gated ? (
+          <PremiumTag />
+        ) : caption && (
           <ThemedText size={skin.type.caption} color={skin.panel.ink} numberOfLines={1}>
             {caption}
           </ThemedText>
@@ -88,6 +97,7 @@ const ThemeCard = ({
 
 const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const { skin, setTheme, previewColor, setCustomColor } = useSkinSwitch();
+  const premium = usePremium();
   const styles = useSkinStyles(createStyles);
   const [editing, setEditing] = useState<string | null>(null);
   const picked = useRef<string | null>(null);
@@ -131,6 +141,11 @@ const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => voi
     if (picked.current) setCustomColor(picked.current);
     setEditing(null);
     onClose();
+  };
+
+  const toPremium = () => {
+    onClose();
+    openPremium();
   };
 
   const close = () => {
@@ -182,15 +197,21 @@ const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => voi
             {common.theme}
           </Title>
           <View accessibilityRole="radiogroup" style={styles.list}>
-            {skin.themes.map((theme) => (
-              <ThemeCard
-                key={theme.id}
-                skinId={skin.id}
-                theme={theme}
-                current={theme.id === skin.theme?.id}
-                onPress={() => (theme.custom && theme.color ? edit(theme.color) : pick(theme.id))}
-              />
-            ))}
+            {skin.themes.map((theme) => {
+              const gated = !!theme.custom && !premium;
+              return (
+                <ThemeCard
+                  key={theme.id}
+                  skinId={skin.id}
+                  theme={theme}
+                  current={theme.id === skin.theme?.id}
+                  gated={gated}
+                  onPress={() =>
+                    gated ? toPremium() : theme.custom && theme.color ? edit(theme.color) : pick(theme.id)
+                  }
+                />
+              );
+            })}
           </View>
         </>
       )}

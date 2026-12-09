@@ -295,6 +295,7 @@ const fr: SkinCopy = {
     sectionLine: (count: number) => `${count} tickets. Chaque réponse en course en rapporte d'autres.`,
     locked: (count: number) => `Verrouillé · encore ${count}`,
     needsAccount: "Verrouillé · compte requis",
+    needsFirst: (name: string) => `Verrouillé · débloque d'abord ${name}`,
     buy: (price: string) => `Acheter · ${price}`,
     storeSoon: "La boutique n'est pas encore ouverte. Gagne-le en course.",
     earnHint: "Fais la course du jour pour gagner des tickets.",

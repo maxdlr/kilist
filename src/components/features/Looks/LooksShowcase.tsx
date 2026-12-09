@@ -1,6 +1,6 @@
 import { ActionNote, FeedbackCard } from "@/components/elements/Feedback";
 import KilButton from "@/components/elements/KilButton";
-import { CheckIcon, EyeIcon } from "@/components/icons";
+import { CheckIcon, EyeIcon, LockIcon } from "@/components/icons";
 import Title from "@/components/elements/Title";
 import { ThemedText } from "@/components/elements/ThemedText";
 import useLooks, { Look, Looks } from "@/hooks/screens/useLooks";
@@ -11,22 +11,14 @@ import type { LevelNumber, Skin } from "@/skins/types";
 import { useFocusEffect } from "expo-router";
 import { type ComponentRef, useCallback, useRef } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
 
 const LEVELS: LevelNumber[] = [1, 2, 3, 4, 5];
-
-export const LockIcon = ({ color, size = 16 }: { color: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Rect x={5} y={10.5} width={14} height={10} rx={2} stroke={color} strokeWidth={2} />
-    <Path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
-  </Svg>
-);
 
 const Swatch = ({ look }: { look: Look }) => {
   const skin = useSkin();
   const styles = useSkinStyles(createStyles);
   const target = look.skin;
-  const locked = look.state === "locked" || look.state === "account";
+  const locked = look.state === "locked" || look.state === "blocked" || look.state === "account";
 
   return (
     <View
@@ -105,7 +97,7 @@ export const CompactLookActions = ({
           onTouch={() => looks.preview(look)}
         />
       )}
-      {(look.state === "locked" || look.state === "unlockable") && (
+      {(look.state === "locked" || look.state === "unlockable" || look.state === "blocked") && (
         <KilButton {...size} flex={large ? 1 : undefined} label={copy.buy(looks.price)} onTouch={() => looks.buy(look)} />
       )}
       {look.state === "current" && (
@@ -134,6 +126,15 @@ export const CompactLookActions = ({
           accessibilityLabel={copy.needsAccount}
           icon={lock}
           onTouch={() => looks.unlock(look)}
+        />
+      )}
+      {look.state === "blocked" && (
+        <KilButton
+          {...size}
+          variant="attached"
+          accessibilityLabel={copy.needsFirst(look.blockedBy ?? "")}
+          icon={lock}
+          onTouch={() => looks.needsFirst(look)}
         />
       )}
       {look.state === "locked" && (
@@ -185,7 +186,12 @@ const LookCard = ({ look, looks, onPlaced }: { look: Look; looks: Looks; onPlace
           {look.skin.tagline}
         </ThemedText>
       </View>
-      {!owned && look.state !== "account" && (
+      {look.state === "blocked" && (
+        <ThemedText size={skin.type.caption} color={skin.colors.onPaper}>
+          {copy.needsFirst(look.blockedBy ?? "")}
+        </ThemedText>
+      )}
+      {!owned && look.state !== "account" && look.state !== "blocked" && (
         <View style={styles.progress}>
           <View style={[styles.track, { backgroundColor: line }]}>
             <View

@@ -306,6 +306,7 @@ const fr: SkinCopy = {
       `${count} points. Chaque produit trié en ajoute 10.`,
     locked: (count: number) => `Verrouillé · encore ${count} points`,
     needsAccount: "Verrouillé · compte nécessaire",
+    needsFirst: (name: string) => `Verrouillé · débloque d'abord ${name}`,
     buy: (price: string) => `Acheter · ${price}`,
     storeSoon: "L'achat n'est pas encore disponible.",
     earnHint: "Trie des produits pour gagner des points.",

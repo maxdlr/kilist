@@ -113,6 +113,7 @@ export interface Skin {
     alert: string;
     onAlert: string;
     success: string;
+    premium: string;
     levels: Record<LevelNumber, string>;
     onLevel: string;
     sheets: { fill: string; ink: string }[];

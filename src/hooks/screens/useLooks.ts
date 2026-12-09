@@ -1,5 +1,5 @@
 import { useSkinSwitch } from "@/providers/SkinProvider";
-import useTickets, { fundsFor, PrizeType } from "@/providers/TicketsProvider";
+import useTickets, { fundsFor, isReady, PrizeType, requiredOf } from "@/providers/TicketsProvider";
 import type { Feedback } from "@/components/elements/Feedback";
 import common from "@/i18n/common";
 import useMark from "@/providers/MarkProvider";
@@ -12,7 +12,7 @@ import { useState } from "react";
 
 export const STORE_PRICE = "€1.99";
 
-export type LookState = "current" | "owned" | "unlockable" | "locked" | "account";
+export type LookState = "current" | "owned" | "unlockable" | "locked" | "blocked" | "account";
 
 export type Look = {
   prize: PrizeType;
@@ -22,9 +22,10 @@ export type Look = {
   funds: number;
   progress: number;
   wearableAnyway: boolean;
+  blockedBy: string | null;
 };
 
-const ORDER: LookState[] = ["current", "owned", "unlockable", "locked", "account"];
+const ORDER: LookState[] = ["current", "owned", "unlockable", "locked", "blocked", "account"];
 
 const useLooks = () => {
   const { skin, setSkin } = useSkinSwitch();
@@ -48,12 +49,15 @@ const useLooks = () => {
           ? "current"
           : prize.owned || prize.price === 0
             ? "owned"
+            : !isReady(counter, prize)
+              ? "blocked"
             : isGuest && prize.accountOnly
               ? "account"
             : fundsFor(counter, prize) >= prize.price
               ? "unlockable"
               : "locked";
       const funds = fundsFor(counter, prize);
+      const required = requiredOf(counter, prize);
       return {
         prize,
         skin: look,
@@ -61,7 +65,8 @@ const useLooks = () => {
         missing: Math.max(0, prize.price - funds),
         funds: Math.min(funds, prize.price),
         progress: prize.price > 0 ? Math.min(1, funds / prize.price) : 1,
-        wearableAnyway: prize.wearable && (state === "unlockable" || state === "locked"),
+        wearableAnyway: prize.wearable && (state === "unlockable" || state === "locked" || state === "blocked"),
+        blockedBy: state === "blocked" && required ? findSkin(required.skin).name : null,
       };
     })
     .sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
@@ -106,6 +111,7 @@ const useLooks = () => {
 
   const buy = (look: Look) => setHint({ id: look.prize.id, text: copy.storeSoon });
   const earnMore = (look: Look) => setHint({ id: look.prize.id, text: copy.earnHint });
+  const needsFirst = (look: Look) => setHint({ id: look.prize.id, text: copy.needsFirst(look.blockedBy ?? "") });
   const preview = (look: Look) => router.navigate(`/look-preview?skin=${look.skin.id}` as Href);
 
   return {
@@ -116,6 +122,7 @@ const useLooks = () => {
     unlock,
     buy,
     earnMore,
+    needsFirst,
     preview,
     price: STORE_PRICE,
     problemOf: (look: Look) => problems[look.prize.id] ?? null,

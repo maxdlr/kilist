@@ -297,6 +297,7 @@ const calmCopy: RoastCopy = {
     sectionLine: (count: number) => `${count} points. Every item you sort adds 10.`,
     locked: (count: number) => `Locked · ${count} points to go`,
     needsAccount: "Locked · needs an account",
+    needsFirst: (name: string) => `Locked · unlock ${name} first`,
     buy: (price: string) => `Buy · ${price}`,
     storeSoon: "Buying isn't available yet.",
     earnHint: "Sort items to earn points.",

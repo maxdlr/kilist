@@ -1,11 +1,11 @@
 import common from "@/i18n/common";
 import useAuth from "@/providers/AuthProvider";
 import { useSkin } from "@/providers/SkinProvider";
-import useTickets, { fundsFor } from "@/providers/TicketsProvider";
+import useTickets, { fundsFor, isReady } from "@/providers/TicketsProvider";
 import { findSkin } from "@/skins";
 import { type Href, router } from "expo-router";
 
-const CLOSEST = 2;
+const CLOSEST = 1;
 
 const useHomeLinks = () => {
   const { user, isGuest } = useAuth();
@@ -16,7 +16,7 @@ const useHomeLinks = () => {
   const needsEmailCode = !isGuest && !!user && !user.emailConfirmedAt;
   const balance = counter?.balance ?? 0;
   const prizes = (counter?.prizes ?? [])
-    .filter((prize) => !prize.owned && prize.price > 0)
+    .filter((prize) => !prize.owned && prize.price > 0 && isReady(counter, prize))
     .map((prize) => {
       const look = findSkin(prize.skin);
       const locked = isGuest && !!prize.accountOnly;

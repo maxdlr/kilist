@@ -43,7 +43,15 @@ export type DashboardTotals = {
   };
 };
 
-export type CatalogPrize = { id: string; kind: "skin"; skin: string; price: number; accountOnly?: boolean };
+export type CatalogPrize = {
+  id: string;
+  kind: "skin";
+  skin: string;
+  price: number;
+  accountOnly?: boolean;
+  requires?: string;
+  inPremium?: boolean;
+};
 
 export type NotificationChoice = "none" | "email" | "push" | "both";
 
@@ -70,6 +78,8 @@ export type PrizeEntry = {
   skin: string;
   price: number;
   accountOnly?: boolean;
+  requires?: string;
+  inPremium?: boolean;
   owned: boolean;
   wearable: boolean;
 };

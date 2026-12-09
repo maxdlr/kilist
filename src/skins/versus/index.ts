@@ -49,6 +49,7 @@ const versus: SkinSource = {
     alert: coral,
     onAlert: ground,
     success: mint,
+    premium: "#FFD166",
     levels: {
       1: mint,
       2: "#C9F7B0",

@@ -108,6 +108,15 @@ android-wait: ## Wait for the Android emulator to be ready
 dev: ## Start working (launch emulator, build, and run the app)
 	npx expo run:android
 
+freespace: ## Delete builds and caches (Android/iOS builds, Metro, Expo, Gradle, npm); keeps node_modules and the emulator
+	df -h $(HOME) | awk 'NR==2 {print "Free before: " $$4}'
+	[ ! -x android/gradlew ] || (cd android && ./gradlew --stop > /dev/null 2>&1) || true
+	rm -rf android/app/build android/app/.cxx android/build android/.gradle ios/build .expo
+	rm -rf $${TMPDIR:-/tmp}/metro-* $${TMPDIR:-/tmp}/haste-map-*
+	rm -rf $(HOME)/.gradle/caches/*/transforms $(HOME)/.gradle/caches/build-cache-1 $(HOME)/.gradle/daemon
+	rm -rf $(HOME)/.npm/_cacache
+	df -h $(HOME) | awk 'NR==2 {print "✔ Free after:  " $$4}'
+
 %:
 	@:
 

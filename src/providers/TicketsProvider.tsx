@@ -9,6 +9,8 @@ export type PrizeType = {
   skin: string;
   price: number;
   accountOnly?: boolean;
+  requires?: string;
+  inPremium?: boolean;
   owned: boolean;
   wearable: boolean;
 };
@@ -22,6 +24,12 @@ export type PrizeCounterType = {
 
 export const fundsFor = (counter: PrizeCounterType | undefined, prize: Pick<PrizeType, "accountOnly">) =>
   Math.max(0, (counter?.balance ?? 0) - (prize.accountOnly ? counter?.reserved ?? 0 : 0));
+
+export const requiredOf = (counter: PrizeCounterType | undefined, prize: Pick<PrizeType, "requires">) =>
+  prize.requires ? counter?.prizes.find((entry) => entry.id === prize.requires) : undefined;
+
+export const isReady = (counter: PrizeCounterType | undefined, prize: Pick<PrizeType, "requires">) =>
+  !prize.requires || requiredOf(counter, prize)?.owned === true;
 
 type TicketsContextType = {
   counter?: PrizeCounterType;
@@ -48,7 +56,7 @@ export const TicketsProvider = ({ children }: { children: ReactNode }) => {
   const nextPrize = useMemo(
     () =>
       counter?.prizes
-        .filter((prize) => !prize.owned && !(isGuest && prize.accountOnly))
+        .filter((prize) => !prize.owned && isReady(counter, prize) && !(isGuest && prize.accountOnly))
         .sort((a, b) => a.price - b.price)[0],
     [counter, isGuest],
   );

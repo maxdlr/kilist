@@ -308,6 +308,7 @@ const fr: SkinCopy = {
     sectionLine: (count: number) => `${count} TICKETS. CHAQUE SWIPE EN CRACHE D'AUTRES.`,
     locked: (count: number) => `VERROUILLÉ · ENCORE ${count}`,
     needsAccount: "VERROUILLÉ · COMPTE REQUIS",
+    needsFirst: (name: string) => `VERROUILLÉ · PRENDS D'ABORD ${name.toUpperCase()}`,
     buy: (price: string) => `L'ACHETER · ${price}`,
     storeSoon: "LA BOUTIQUE N'EST PAS ENCORE OUVERTE. SWIPE, PLUTÔT.",
     earnHint: "JOUE TES 10 DU JOUR. LES TICKETS NE S'IMPRIMENT PAS TOUT SEULS.",

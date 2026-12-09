@@ -311,6 +311,14 @@ const en = {
     >,
     prizesAria: "Open the prize counter",
   },
+  premium: {
+    tag: "Premium",
+    lockAria: (feature: string) => `${feature}, premium only. Opens Premium.`,
+    title: "Premium",
+    line: "Get everything Kilist has to offer.",
+    perks: ["The Versus look, no points needed", "Your own app color"],
+    soon: "Premium isn't available yet. It's coming soon.",
+  },
   looks: {
     discover: "Discover",
     preview: "Preview",
