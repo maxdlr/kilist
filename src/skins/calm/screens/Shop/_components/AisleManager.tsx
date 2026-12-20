@@ -10,15 +10,13 @@ import { getLang } from "@/i18n";
 import { aisleList, aisleName, suggestAisles } from "@/offline/foodNames";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
 import AnimationService from "@/services/animation";
+import Motion from "@/services/motion";
 import type { Skin } from "@/skins/types";
 import { FoodType } from "@/types/model";
 import withPressed from "@/utils/withPressed";
 import { useEffect, useState } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -30,9 +28,6 @@ import { CButton, CText } from "@/skins/calm/components";
 const MAX_SUGGESTIONS = 8;
 const LIST_SHARE = 0.45;
 
-const MOVE = LinearTransition.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
-const SHOW = FadeIn.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
-const HIDE = FadeOut.duration(AnimationService.exit.duration).easing(AnimationService.easeOut);
 
 const Chevron = ({ open }: { open: boolean }) => {
   const skin = useSkin();
@@ -82,7 +77,7 @@ const AisleRow = ({
   }
 
   return (
-    <Animated.View layout={MOVE} style={styles.row}>
+    <Animated.View layout={Motion.move} style={styles.row}>
       <Press
         accessibilityRole="button"
         accessibilityLabel={pickedName ? T.shop.aislePicked(food.name, pickedName) : T.shop.aisleOpen(food.name)}
@@ -103,7 +98,7 @@ const AisleRow = ({
         <Chevron open={open} />
       </Press>
       {open && (
-        <Animated.View entering={SHOW} exiting={HIDE} layout={MOVE} style={styles.body}>
+        <Animated.View entering={Motion.show} exiting={Motion.hide} layout={Motion.move} style={styles.body}>
           <View style={styles.searchRow}>
             <View style={styles.flex}>
               <FormInput
@@ -115,7 +110,7 @@ const AisleRow = ({
               />
             </View>
             {query.length > 0 && (
-              <Animated.View entering={SHOW} exiting={HIDE}>
+              <Animated.View entering={Motion.show} exiting={Motion.hide}>
                 <CButton
                   variant="secondary"
                   accessibilityLabel={T.shop.aisleClear}
@@ -126,7 +121,7 @@ const AisleRow = ({
             )}
           </View>
           {typing && (
-            <Animated.View entering={SHOW} exiting={HIDE} layout={MOVE}>
+            <Animated.View entering={Motion.show} exiting={Motion.hide} layout={Motion.move}>
               {matches.length > 0 ? (
                 <Suggestions
                   query={query}

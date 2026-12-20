@@ -75,8 +75,8 @@ export const useHomeShortcuts = ({
       icon: drawn(LIST),
     },
     {
-      label: common.home.popups,
-      open: () => (links.isGuest ? requireAccount("popups") : router.push("/popups")),
+      label: common.home.specialLists,
+      open: () => (links.isGuest ? requireAccount("specialLists") : router.push("/special-lists")),
       icon: drawn(BUBBLE),
     },
     {

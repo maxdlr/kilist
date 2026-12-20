@@ -58,7 +58,7 @@ const SkinnedApp = () => {
             <Stack.Screen name="login" options={{ headerShown: false }} />
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />
             <Stack.Screen name="admin" options={{ headerShown: false }} />
-            <Stack.Screen name="popups" options={{ headerShown: false }} />
+            <Stack.Screen name="special-lists" options={{ headerShown: false }} />
           </Stack>
           <AuthGate />
         </AuthProvider>

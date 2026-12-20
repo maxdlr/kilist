@@ -9,11 +9,11 @@ import common from "@/i18n/common";
 import type { SummaryPart } from "@/offline/summary";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
 import type { Skin } from "@/skins/types";
-import AnimationService from "@/services/animation";
+import Motion from "@/services/motion";
 import withPressed from "@/utils/withPressed";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import FoodAisle from "./FoodAisle";
 import FoodSummary from "./FoodSummary";
 
@@ -27,8 +27,6 @@ export type DetailKey = keyof FoodDetailValues;
 
 const ORDER: DetailKey[] = ["frequencyDays", "quantity", "note"];
 const FREQUENCIES = ["7", "14", "30"] as const;
-const MOVE = LinearTransition.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
-const SHOW = FadeIn.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
 
 const copyOf = (key: DetailKey) => (key === "frequencyDays" ? common.details.frequency : common.details[key]);
 
@@ -117,9 +115,9 @@ const FoodDetails = ({
       {aisle && <FoodAisle name={name} value={aisle.value} onPick={aisle.onPick} />}
 
       {order.map((key) => (
-        <Animated.View key={key} layout={MOVE} style={styles.slot}>
+        <Animated.View key={key} layout={Motion.move} style={styles.slot}>
           {shown.includes(key) ? (
-            <Animated.View key="open" entering={SHOW} style={[styles.module, { borderColor: skin.panel.line }]}>
+            <Animated.View key="open" entering={Motion.show} style={[styles.module, { borderColor: skin.panel.line }]}>
               <View style={styles.moduleHead}>
                 <ThemedText size={skin.type.label} color={skin.panel.title} style={bold}>
                   {copyOf(key).title}
@@ -137,7 +135,7 @@ const FoodDetails = ({
               {body(key)}
             </Animated.View>
           ) : (
-            <Animated.View key="closed" entering={SHOW}>
+            <Animated.View key="closed" entering={Motion.show}>
               <Press
                 accessibilityRole="button"
                 onPress={() => onAdd(key)}
@@ -160,7 +158,7 @@ const FoodDetails = ({
         </Animated.View>
       ))}
 
-      <Animated.View layout={MOVE}>
+      <Animated.View layout={Motion.move}>
         <ThemedText size={skin.type.caption} color={skin.panel.ink} style={styles.footer}>
           {quiet ? T.savedAsYouGo : T.savedWithItem}
         </ThemedText>

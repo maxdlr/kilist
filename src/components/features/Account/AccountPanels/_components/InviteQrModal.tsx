@@ -2,9 +2,8 @@ import BottomPanel from "@/components/elements/BottomPanel";
 import { ThemedText } from "@/components/elements/ThemedText";
 import Title from "@/components/elements/Title";
 import { usePanelSkin, useSkinStyles } from "@/providers/SkinProvider";
-import type { Skin } from "@/skins/types";
-import { StyleSheet, View } from "react-native";
-import QRCode from "react-native-qrcode-svg";
+import { StyleSheet } from "react-native";
+import QrCode from "@/components/elements/QrCode";
 
 const InviteQrModal = ({
   visible,
@@ -23,14 +22,7 @@ const InviteQrModal = ({
       <Title size={skin.type.headline} lines={2} color={skin.panel.title}>
         {skin.copy.account.qrTitle}
       </Title>
-      <View style={[styles.qr, { backgroundColor: skin.colors.paper }]}>
-        <QRCode
-          value={joinCode}
-          size={skin.size.qr}
-          color={skin.colors.onPaper}
-          backgroundColor={skin.colors.paper}
-        />
-      </View>
+      <QrCode value={joinCode} size={skin.size.qr} />
       <ThemedText
         mono
         size={skin.type.headline}
@@ -43,13 +35,8 @@ const InviteQrModal = ({
   );
 };
 
-const createStyles = (s: Skin) =>
+const createStyles = () =>
   StyleSheet.create({
-    qr: {
-      alignSelf: "center",
-      padding: s.spacing.inline,
-      borderRadius: 10,
-    },
     code: {
       textAlign: "center",
     },

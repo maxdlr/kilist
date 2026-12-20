@@ -3,7 +3,7 @@ import { bundledCatalog } from "./bundledCatalog";
 import { setFoodBanks } from "./foodNames";
 import { hasRules, setRules } from "./rules";
 import { exportGuestState, hasLearnedAnything, prizeEntries } from "./guest";
-import { keepStalePopups } from "@/popups/snapshot";
+import { keepStaleSpecialLists } from "@/special-lists/snapshot";
 import { applyOp, toState } from "./reducer";
 import { countStat, setStatsSource } from "./stats";
 import type { Catalog, LocalState, Op, OpType, Snapshot, SyncResponse } from "./types";
@@ -28,7 +28,7 @@ const ID_FIELDS = [
   "shopListId",
   "listId",
   "tempId",
-  "popupId",
+  "specialListId",
   "itemId",
   "memberId",
   "toId",
@@ -323,7 +323,7 @@ export const applySyncResponse = (response: SyncResponse) => {
     }
   }
 
-  const snapshot = response.snapshot ? keepStalePopups(response.snapshot, base) : null;
+  const snapshot = response.snapshot ? keepStaleSpecialLists(response.snapshot, base) : null;
 
   db.transaction(() => {
     for (const op of ops) {

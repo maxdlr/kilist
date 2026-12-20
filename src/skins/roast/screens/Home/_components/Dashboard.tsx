@@ -13,6 +13,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DashboardType } from "@/components/features/Home/types";
+import { useInvitations } from "@/special-lists/hooks";
+import SpecialListInvitation from "./SpecialListInvitation";
 
 export const stripeHeights = (
   counts: number[],
@@ -43,6 +45,7 @@ const Dashboard = ({
   const [available, setAvailable] = useState(0);
   useStatusBarStyle(skin.statusBarOnGround);
   const range = useBuyRange();
+  const invitation = useInvitations()[0];
 
   const { foods, shopLists, swipes } = dashboard;
   const counts = THRESHOLDS.map((threshold) => foods.scoreSummary[threshold]);
@@ -53,9 +56,13 @@ const Dashboard = ({
       <View style={[styles.root, { backgroundColor: skin.colors.ground }]}>
         <View style={[styles.header, { paddingTop: insets.top + skin.spacing.top }]}>
           <HomeShortcuts style={styles.shortcuts} />
-          <Title size={skin.type.display.md} lines={2} color={skin.colors.accent}>
-            {copy.headline(range.low, range.high)}
-          </Title>
+          {invitation ? (
+            <SpecialListInvitation specialList={invitation} />
+          ) : (
+            <Title size={skin.type.display.md} lines={2} color={skin.colors.accent}>
+              {copy.headline(range.low, range.high)}
+            </Title>
+          )}
         </View>
 
         <View

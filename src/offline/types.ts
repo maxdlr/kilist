@@ -1,5 +1,5 @@
 import type { Rules } from "./rules";
-import type { Feature, Popup, PopupCatalog } from "@/popups/types";
+import type { Feature, SpecialList, SpecialListCatalog } from "@/special-lists/types";
 import type { AisleType, EaterProfileType, FoodBankItemType, HouseholdWithMembersType, ListType, UserType } from "@/types/model";
 
 export type HistoryEntry = { isInStock: boolean | null; at: string; by?: number | null };
@@ -72,7 +72,7 @@ export type Catalog = {
   rules?: Rules;
   notifications?: { events: NotificationEvent[]; alwaysEmail: string[] };
   features?: Feature[];
-  popups?: PopupCatalog;
+  specialLists?: SpecialListCatalog;
 };
 
 export type PrizeEntry = {
@@ -107,8 +107,8 @@ export type Snapshot = {
   prizes: Prizes;
   recentSwipes: { foodId: number | null; at: string }[];
   swipedBefore?: boolean;
-  popups?: Popup[];
-  popupsKept?: number[];
+  specialLists?: SpecialList[];
+  specialListsKept?: number[];
 };
 
 export type RaceAnswer = "in" | "out" | "up";
@@ -139,22 +139,22 @@ export type OpType =
   | "me.notifications"
   | "household.profiles"
   | "suggestion.decline"
-  | PopupOpType;
+  | SpecialListOpType;
 
-export type PopupOpType =
-  | "popup.create"
-  | "popup.invite"
-  | "popup.member"
-  | "popup.answer"
-  | "popup.leave"
-  | "popup.item.add"
-  | "popup.item"
-  | "popup.item.admin"
-  | "popup.settings"
-  | "popup.dates"
-  | "popup.close"
-  | "popup.pay"
-  | "popup.seen";
+export type SpecialListOpType =
+  | "specialList.create"
+  | "specialList.invite"
+  | "specialList.member"
+  | "specialList.answer"
+  | "specialList.leave"
+  | "specialList.item.add"
+  | "specialList.item"
+  | "specialList.item.admin"
+  | "specialList.settings"
+  | "specialList.dates"
+  | "specialList.close"
+  | "specialList.pay"
+  | "specialList.seen";
 
 export type Op = {
   id: string;

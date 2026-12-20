@@ -7,17 +7,14 @@ import { getLang } from "@/i18n";
 import common from "@/i18n/common";
 import { aisleList, aisleName, aisleOf, suggestAisles } from "@/offline/foodNames";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
-import AnimationService from "@/services/animation";
+import Motion from "@/services/motion";
 import type { Skin } from "@/skins/types";
 import withPressed from "@/utils/withPressed";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 const MAX_SUGGESTIONS = 8;
-const MOVE = LinearTransition.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
-const SHOW = FadeIn.duration(AnimationService.enter.duration).easing(AnimationService.easeOut);
-const HIDE = FadeOut.duration(AnimationService.exit.duration).easing(AnimationService.easeOut);
 
 const FoodAisle = ({
   name,
@@ -49,7 +46,7 @@ const FoodAisle = ({
 
   if (!open) {
     return (
-      <Animated.View key="closed" layout={MOVE} entering={SHOW}>
+      <Animated.View key="closed" layout={Motion.move} entering={Motion.show}>
         <Press
           accessibilityRole="button"
           accessibilityHint={label ? T.guessed(label) : T.hint}
@@ -73,12 +70,12 @@ const FoodAisle = ({
   }
 
   return (
-    <Animated.View key="open" layout={MOVE} entering={SHOW} style={[styles.module, { borderColor: skin.panel.line }]}>
+    <Animated.View key="open" layout={Motion.move} entering={Motion.show} style={[styles.module, { borderColor: skin.panel.line }]}>
       <ThemedText size={skin.type.label} color={skin.panel.title} style={bold}>
         {T.title}
       </ThemedText>
       {line && (
-        <Animated.View key={line} entering={SHOW}>
+        <Animated.View key={line} entering={Motion.show}>
           <ThemedText size={skin.type.body} color={skin.panel.title} accessibilityLiveRegion="polite">
             {line}
           </ThemedText>
@@ -93,7 +90,7 @@ const FoodAisle = ({
         returnKeyType="search"
       />
       {typing && (
-        <Animated.View entering={SHOW} exiting={HIDE} layout={MOVE}>
+        <Animated.View entering={Motion.show} exiting={Motion.hide} layout={Motion.move}>
           {matches.length > 0 ? (
             <Suggestions
               query={query}

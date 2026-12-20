@@ -13,7 +13,7 @@ import {
   cleanQuantity,
   setLevel,
 } from "./domain";
-import { applyPopupOp } from "@/popups/reducer";
+import { applySpecialListOp } from "@/special-lists/reducer";
 import { foodKey } from "./foodNames";
 import { rules } from "./rules";
 import { isFrequencyDays } from "./scoring";
@@ -81,7 +81,7 @@ export const applyOp = (state: LocalState, op: Op): any => {
     return state.foods.find((entry) => entry.id === resolved);
   };
 
-  if (op.type.startsWith("popup.")) return applyPopupOp(state, op);
+  if (op.type.startsWith("specialList.")) return applySpecialListOp(state, op);
 
   switch (op.type) {
     case "swipe": {

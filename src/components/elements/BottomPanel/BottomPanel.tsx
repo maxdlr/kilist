@@ -63,6 +63,7 @@ const BottomPanel = ({
   onExpand,
   onCollapse,
   expandHint,
+  footer,
   children,
 }: {
   visible: boolean;
@@ -75,6 +76,7 @@ const BottomPanel = ({
   onExpand?: () => void;
   onCollapse?: () => void;
   expandHint?: string;
+  footer?: ReactNode;
   children: ReactNode;
 }) => {
   const skin = useSkin();
@@ -97,6 +99,9 @@ const BottomPanel = ({
   const isExpanded = useSharedValue(expanded);
   const growTarget = useSharedValue(expanded ? 1 : 0);
   const innerBottom = useSharedValue(0);
+  const footerHeight = useSharedValue(0);
+  const footerTop = useSharedValue(0);
+  const squeezeLatch = useSharedValue(false);
   const avoided = useContext(KeyboardAvoided);
   const { height: keyboardHeight, progress: keyboardProgress } = useReanimatedKeyboardAnimation();
   const minHeight = WINDOW_HEIGHT * MIN_SCREEN_SHARE;
@@ -203,7 +208,7 @@ const BottomPanel = ({
   const keyboardFit = useDerivedValue(() => {
     const progress = keyboardProgress.value;
     const covered = progress > 0 ? -keyboardHeight.value / progress : 0;
-    const natural = innerBottom.value + bottomPad;
+    const natural = innerBottom.value + footerHeight.value + bottomPad;
     const heightWith = (keyboardLift: number) => {
       const room = Math.max(0, fullHeight - keyboardLift);
       const rest = Math.max(natural, minHeight);
@@ -215,11 +220,19 @@ const BottomPanel = ({
     const shut = heightWith(lifted);
     if (grow.value >= 1) {
       const kept = covered * progress;
-      return { height: Math.max(minHeight * 0.5, fullHeight - kept), shift: avoided ? 0 : -kept };
+      return { height: Math.max(minHeight * 0.5, fullHeight - kept), shift: avoided ? 0 : -kept, squeezed: true };
     }
-    const room = Math.max(0, shut - innerBottom.value - keyboardGap);
-    const shift = avoided ? Math.min(covered, room) : -Math.max(0, covered - room);
-    return { height: open + (shut - open) * progress, shift: shift * progress };
+    const room = Math.max(0, shut - innerBottom.value - footerHeight.value - keyboardGap);
+    const need = Math.max(0, covered - room);
+    // Once squeezed, the shrunk content measures smaller and would unsqueeze it again, so hold until the keyboard goes.
+    if (covered === 0) squeezeLatch.value = false;
+    else if (!avoided && shut + need > fullHeight) squeezeLatch.value = true;
+    if (squeezeLatch.value) {
+      const squeezed = Math.max(minHeight * 0.5, fullHeight - covered);
+      return { height: open + (squeezed - open) * progress, shift: -covered * progress, squeezed: true };
+    }
+    const shift = avoided ? Math.min(covered, room) : -need;
+    return { height: open + (shut - open) * progress, shift: shift * progress, squeezed: false };
   });
   const pan = usePanGesture({
     enabled: visible,
@@ -319,11 +332,14 @@ const BottomPanel = ({
   }));
   const growStyle = useAnimatedStyle(() => ({
     minHeight: keyboardFit.value.height,
-    maxHeight: grow.value >= 1 ? keyboardFit.value.height : fullHeight,
+    maxHeight: keyboardFit.value.squeezed ? keyboardFit.value.height : fullHeight,
     paddingBottom:
       grow.value >= 1
         ? bottomPad + (skin.spacing.small - bottomPad) * keyboardProgress.value
         : bottomPad,
+  }));
+  const footerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: Math.min(0, innerBottom.value - footerTop.value) * keyboardProgress.value }],
   }));
   const hintStyle = useAnimatedStyle(() => ({
     opacity: 1 - Math.min(1, lift.value / EXPAND_DISTANCE) * 0.6,
@@ -402,6 +418,17 @@ const BottomPanel = ({
           <PanelSkin>{children}</PanelSkin>
         </PanelScrollContext.Provider>
         </View>
+        {footer && (
+          <Animated.View
+            style={[styles.footer, footerStyle]}
+            onLayout={(event) => {
+              footerHeight.set(event.nativeEvent.layout.height);
+              footerTop.set(event.nativeEvent.layout.y);
+            }}
+          >
+            <PanelSkin>{footer}</PanelSkin>
+          </Animated.View>
+        )}
       </Animated.View>
       <PanelStroke width={frame.width} height={frame.height} />
     </Animated.View>
@@ -443,6 +470,7 @@ const createStyles = (s: Skin) =>
       overflow: "hidden",
     },
     inner: { flexShrink: 1, gap: s.spacing.stack, minHeight: 0 },
+    footer: { marginTop: "auto", paddingTop: s.spacing.stack },
     content: {
       borderTopWidth: s.shape.accentBorder,
       borderLeftWidth: s.panel.radius > 0 ? s.shape.border : 0,
