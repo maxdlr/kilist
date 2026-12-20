@@ -108,6 +108,7 @@ export type Snapshot = {
   recentSwipes: { foodId: number | null; at: string }[];
   swipedBefore?: boolean;
   popups?: Popup[];
+  popupsKept?: number[];
 };
 
 export type RaceAnswer = "in" | "out" | "up";

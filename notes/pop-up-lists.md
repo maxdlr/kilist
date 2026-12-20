@@ -58,6 +58,17 @@ Lifecycle: open → (end date passed or "End it now") → counting if items are 
 - [x] admin app: give / take back the pop-up unlock on the user page
 - [x] API tests green (`make test`), template count updated to 12
 
+### Review fixes (2026-12-20, VPS)
+- [x] invites link only to confirmed emails (`findConfirmedUser`, snapshot linking checks `emailConfirmedAt`)
+- [x] the shared code offers only placeholder names (no email, never claimed); email invitees get a signed personal link (`?m=<memberToken>`) in the install email
+- [x] one mask (`services/popupMask.ts`) for the snapshot and the web page; also hides the holder in `tookFrom`/`reassigned` targets; hidden prices no longer blank renames
+- [x] rate limits on `/api/p/:code` (120 views, 10 joins / 15 min) and `/popups/code/*` (30 / 15 min)
+- [x] web join redirects to the normalised code (was an open redirect)
+- [x] pushes and emails go out after commit (`utils/afterCommit`, flushed by `doTransaction`)
+- [x] web page: system fonts (no Google Fonts), empty heading removed
+- [x] snapshot leaves out pop-ups archived over 30 days ago or with no event for 60 days (`SNAPSHOT_DAYS` in `catalog.ts`); their ids go in `popupsKept` and the phone keeps its copy (`src/popups/snapshot.ts`). A fresh install doesn't get them.
+- Decided (2026-12-20): Android app only for now, web guests out of scope (no web → app name takeover); payments stay visible while settling, even with hidden bringers/prices.
+
 ## Left
 - [ ] try it on the emulator (never run on a device yet)
 - [ ] set `POPUP_WEB_URL` on the server (public QR page, `/api/p/<code>` by default)
@@ -74,6 +85,12 @@ Work moves to a Claude Code session on the VPS (both repos checked out side by s
 - API: `kilist-api/src/api/popups/` (catalog, helpers incl. money, services, web page, routes). Ops go through `POST /sync` → `applyPopupOp`; snapshot via `buildPopupViews`.
 - App: `kilist/src/popups/` (local mirror: reducer, money, feed, selectors, actions, hooks) and `kilist/src/skins/calm/screens/Popups/` (screens, `_components/`, `text/` EN+FR). Routes in `kilist/src/app/popups/`.
 - `src/popups/money.ts` mirrors the API `helpers.ts` money functions: change both together; the Biarritz numbers are tested on both sides.
+
+**VPS dev setup (2026-12-20)**
+- `~/dev` is dev only; prod runs elsewhere on the box. Dev DBs: containers `kilist-dev-db` (127.0.0.1:3310), `kilist-dev-db-test` (3320), adminer (8090), all bound to localhost by an untracked `kilist-api/docker-compose.override.yml` (excluded in `.git/info/exclude`). Never publish a DB port on a public interface.
+- `kilist-api/.env` is local (random secrets, `BACK_PORT=4005`). App needs `expo-env.d.ts` (gitignored, Expo writes it) for `tsc` to pass.
+- Baseline on `templist`: API 572/572 tests, tsc and lint clean; app tsc clean, 145/145 vitest, lint clean.
+- App `make release` now writes to `dist/` (was `~/Desktop`); `make publish` deletes the APK after the GitHub upload.
 
 **Checks before calling a piece done (VPS)**
 - API: `make start-db` once, then `make test`; `tsc --noEmit`; eslint on changed dirs.

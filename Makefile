@@ -22,10 +22,11 @@ endef
 
 RELEASE_API_URL ?= https://kilist.maxdlr.com/api
 RELEASE_ABIS ?= arm64-v8a,armeabi-v7a
-RELEASE_DIR ?= $(HOME)/Desktop
+RELEASE_DIR ?= dist
 RELEASE_APK = android/app/build/outputs/apk/release/app-release.apk
 BUNDLED_CATALOG = src/offline/bundledCatalog.json
-ANDROID_SDK ?= $(or $(ANDROID_HOME),$(HOME)/Library/Android/sdk)
+ANDROID_SDK ?= $(or $(ANDROID_HOME),$(firstword $(wildcard $(HOME)/Library/Android/sdk $(HOME)/Android/Sdk)))
+export ANDROID_HOME := $(ANDROID_SDK)
 APKSIGNER = $(lastword $(sort $(wildcard $(ANDROID_SDK)/build-tools/*/apksigner)))
 RELEASE_SIGNING = -Pandroid.injected.signing.store.file=$(RELEASE_KEYSTORE) -Pandroid.injected.signing.store.password=$(RELEASE_KEYSTORE_PASSWORD) -Pandroid.injected.signing.key.alias=$(RELEASE_KEY_ALIAS) -Pandroid.injected.signing.key.password=$(RELEASE_KEYSTORE_PASSWORD)
 IOS_BUNDLE_ID ?= com.maxdlr.kilist
@@ -62,7 +63,8 @@ publish: ## Build the release APK and publish it as a GitHub release for testers
 	git branch -r --contains HEAD | grep -q . || { echo "✘ Push your commits first"; exit 1; }
 	! gh release view $(VERSION) > /dev/null 2>&1 || { echo "✘ Release $(VERSION) already exists. Run make bump, commit and push"; exit 1; }
 	$(MAKE) release
-	gh release create $(VERSION) $(RELEASE_DIR)/kilist-$(VERSION)-$(COMMIT).apk --title "Kilist $(VERSION)" --generate-notes --target $$(git rev-parse HEAD)
+	gh release create $(VERSION) $(RELEASE_DIR)/kilist-$(VERSION)-$(COMMIT).apk --title "Kilist $(VERSION)" --generate-notes --target $$(git rev-parse HEAD) \
+		&& rm -f $(RELEASE_DIR)/kilist-$(VERSION)-$(COMMIT).apk
 
 ios-release: ## Build a signed iPhone IPA against the production API (needs IOS_TEAM_ID)
 	xcodebuild -version > /dev/null 2>&1 || { echo "✘ Full Xcode is required. Install it, then run: sudo xcode-select -s /Applications/Xcode.app"; exit 1; }

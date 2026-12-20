@@ -3,6 +3,7 @@ import { bundledCatalog } from "./bundledCatalog";
 import { setFoodBanks } from "./foodNames";
 import { hasRules, setRules } from "./rules";
 import { exportGuestState, hasLearnedAnything, prizeEntries } from "./guest";
+import { keepStalePopups } from "@/popups/snapshot";
 import { applyOp, toState } from "./reducer";
 import { countStat, setStatsSource } from "./stats";
 import type { Catalog, LocalState, Op, OpType, Snapshot, SyncResponse } from "./types";
@@ -322,6 +323,8 @@ export const applySyncResponse = (response: SyncResponse) => {
     }
   }
 
+  const snapshot = response.snapshot ? keepStalePopups(response.snapshot, base) : null;
+
   db.transaction(() => {
     for (const op of ops) {
       if (acked.has(op.id)) db.deleteOp(op.id);
@@ -329,20 +332,20 @@ export const applySyncResponse = (response: SyncResponse) => {
     for (const op of dropped) db.deleteOp(op.id);
     for (const op of remaining) db.updateOp(op);
     db.saveValue(KEY_ALIASES, aliases);
-    if (response.snapshot) {
-      db.saveValue(KEY_SNAPSHOT, response.snapshot);
+    if (snapshot) {
+      db.saveValue(KEY_SNAPSHOT, snapshot);
       db.saveValue(KEY_HASH, response.hash);
-      db.saveValue(KEY_OWNER, response.snapshot.user.id);
+      db.saveValue(KEY_OWNER, snapshot.user.id);
     }
     if (sessionEnded) db.saveValue(KEY_ENDED, false);
   });
 
   ops = remaining;
   sessionEnded = false;
-  if (response.snapshot) {
-    base = response.snapshot;
+  if (snapshot) {
+    base = snapshot;
     hash = response.hash;
-    owner = response.snapshot.user.id;
+    owner = snapshot.user.id;
   }
   rebuild();
   notify();
