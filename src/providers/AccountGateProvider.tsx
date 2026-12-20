@@ -7,7 +7,7 @@ import { useSkin } from "@/providers/SkinProvider";
 import { router, usePathname } from "expo-router";
 import React, { createContext, ReactNode, useCallback, useState } from "react";
 
-export type GatedFeature = "household" | "versus";
+export type GatedFeature = "household" | "versus" | "popups";
 
 const REMINDER_KEY = "guestReminderAt";
 const REMINDER_AFTER_DAYS = 7;
@@ -53,9 +53,9 @@ export const AccountGateProvider = ({ children }: { children: ReactNode }) => {
   const requireAccount = useCallback(
     (feature: GatedFeature) => {
       countGate(feature);
-      return feature === "versus"
-        ? ask(copy.versusTitle, copy.versusLine)
-        : ask(copy.householdTitle, copy.householdLine);
+      if (feature === "versus") return ask(copy.versusTitle, copy.versusLine);
+      if (feature === "popups") return ask(copy.popupsTitle, copy.popupsLine);
+      return ask(copy.householdTitle, copy.householdLine);
     },
     [ask, copy],
   );

@@ -188,6 +188,45 @@ const UserScreen = () => {
         />
       </ASection>
 
+      {(user.features ?? []).map((feature) => (
+        <ASection key={feature.featureId} title="Pop-ups" note="Creating pop-ups needs premium or this unlock. Running or joining one doesn't.">
+          <ARow
+            first
+            label="Pop-up unlock"
+            sub={feature.owned && feature.source ? `Active · ${SOURCE[feature.source]} · ${when(feature.at)}` : user.premium.source ? "With premium" : "Not unlocked"}
+            right={
+              feature.owned ? (
+                <AButton
+                  variant="text"
+                  label="Take back"
+                  onPress={() =>
+                    setConfirm({
+                      title: `Take the pop-up unlock back from ${user.username}?`,
+                      line: "Their pop-ups keep running. They can't create new ones without premium.",
+                      action: "Take it back",
+                      onConfirm: () => run("delete", `/unlocks/${encodeURIComponent(feature.featureId)}`, undefined, "Pop-up unlock taken back"),
+                    })
+                  }
+                />
+              ) : (
+                <AButton
+                  label="Give"
+                  onPress={() =>
+                    setConfirm({
+                      title: `Give the pop-up unlock to ${user.username}?`,
+                      line: "Free for them. Logged as a gift.",
+                      tone: "primary",
+                      action: "Give it",
+                      onConfirm: () => run("post", "/features", { featureId: feature.featureId }, `${user.username} can create pop-ups`),
+                    })
+                  }
+                />
+              )
+            }
+          />
+        </ASection>
+      ))}
+
       <ASection title="Points">
         <ARow first label="Balance" value={user.stats.points.toLocaleString()} />
         <ARow label="Give or remove points" tone="action" onPress={() => open("points")} />

@@ -22,7 +22,19 @@ const CACHE_PREFIX = "http:";
 
 const FIRST_TEMP_ID = -2;
 const MAX_ATTEMPTS = 5;
-const ID_FIELDS = ["foodId", "shopListId", "listId", "tempId"];
+const ID_FIELDS = [
+  "foodId",
+  "shopListId",
+  "listId",
+  "tempId",
+  "popupId",
+  "itemId",
+  "memberId",
+  "toId",
+  "fromId",
+  "paymentId",
+  "handTo",
+];
 
 const uuid = () =>
   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {

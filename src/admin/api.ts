@@ -25,6 +25,7 @@ export type AdminUser = Omit<AdminUserRow, "household"> & {
   household: Ref & { members: number; foods: number; lists: number; trips: number };
   premium: { active: boolean; forEveryone: boolean; source: "points" | "gift" | "purchase" | null; at: string | null };
   unlocks: { prizeId: string; source: "points" | "gift" | "purchase"; at: string }[];
+  features?: { featureId: string; feature: string; price: number; owned: boolean; source: "points" | "gift" | "purchase" | null; at: string | null }[];
   skins: { prizeId: string; skin: string; name: string; price: number; owned: boolean }[];
   actions: AdminAction[];
 };

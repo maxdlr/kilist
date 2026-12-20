@@ -97,7 +97,7 @@ export const countStat = (counter: StatCounter, amount = 1) =>
 
 export const markActive = () => touch(() => undefined);
 
-export const countGate = (feature: "household" | "versus") => {
+export const countGate = (feature: "household" | "versus" | "popups") => {
   countStat(feature === "versus" ? "gatesVersus" : "gatesHousehold");
   saveValue(KEY_GATE_AT, Date.now());
 };

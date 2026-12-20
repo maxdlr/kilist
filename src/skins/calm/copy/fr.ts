@@ -73,6 +73,8 @@ const fr: SkinCopy = {
     versusTitle: "Versus demande un compte",
     versusLine:
       "Versus se joue avec ton foyer, il faut donc un compte. Tout ce que tu as fait est conservé, et Versus se débloque avec les tickets gagnés une fois ton compte créé.",
+    popupsTitle: "Les pop-ups demandent un compte",
+    popupsLine: "Les pop-ups se partagent avec d'autres personnes, elles demandent donc un compte. Tout ce que tu as fait est gardé.",
     reminderTitle: "Garder ce que Kilist a appris",
     reminderLine:
       "Après une semaine, Kilist connaît bien tes habitudes. Un compte les garde si tu perds ou changes de téléphone.",

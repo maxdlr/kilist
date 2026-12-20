@@ -33,6 +33,7 @@ import {
   CText,
   Screen,
 } from "@/skins/calm/components";
+import InvitationCards from "../Popups/_components/InvitationCards";
 import { NewsSlide } from "./_components/NewsSlide";
 import { StockBars } from "./_components/StockBars";
 import useCheckPending from "@/skins/calm/hooks/useCheckPending";
@@ -150,6 +151,8 @@ const CalmHome = () => {
               ]}
             />
           )}
+
+          <InvitationCards />
 
           <NewsSlide news={news} gap={skin.spacing.section + 4}>
             {(news) => (

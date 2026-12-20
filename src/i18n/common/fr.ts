@@ -127,6 +127,11 @@ const fr: CommonText = {
       skinUnlock: "Je débloque un skin",
       productNews: "Nouveautés Kilist",
       dailyReminder: "Rappel du jeu du jour",
+      popupInvite: "On m'invite à une pop-up",
+      popupActivity: "Un article redevient à prendre, ou quelqu'un prend le mien",
+      popupReminder: "Rappel de ce que j'ai pris",
+      popupMoney: "Quelqu'un me paie, ou répond à mon paiement",
+      popupEnded: "Une pop-up se termine : qui doit quoi",
     } as Record<string, string>,
     choices: {
       none: "Désactivé",
@@ -323,6 +328,7 @@ const fr: CommonText = {
     stampSkip: "Passé",
   },
   home: {
+    popups: "Pop-ups",
     admin: "Admin",
     createAccount: "Crée un compte pour synchroniser et partager",
     confirmEmail: "Confirme ton e-mail pour partager ton foyer",

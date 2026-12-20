@@ -1,4 +1,5 @@
 import type { Rules } from "./rules";
+import type { Feature, Popup, PopupCatalog } from "@/popups/types";
 import type { AisleType, EaterProfileType, FoodBankItemType, HouseholdWithMembersType, ListType, UserType } from "@/types/model";
 
 export type HistoryEntry = { isInStock: boolean | null; at: string; by?: number | null };
@@ -70,6 +71,8 @@ export type Catalog = {
   prizes: CatalogPrize[];
   rules?: Rules;
   notifications?: { events: NotificationEvent[]; alwaysEmail: string[] };
+  features?: Feature[];
+  popups?: PopupCatalog;
 };
 
 export type PrizeEntry = {
@@ -88,6 +91,7 @@ export type Prizes = {
   balance: number;
   reserved?: number;
   premium: boolean;
+  features?: Record<string, boolean>;
   prizes: PrizeEntry[];
 };
 
@@ -103,6 +107,7 @@ export type Snapshot = {
   prizes: Prizes;
   recentSwipes: { foodId: number | null; at: string }[];
   swipedBefore?: boolean;
+  popups?: Popup[];
 };
 
 export type RaceAnswer = "in" | "out" | "up";
@@ -132,7 +137,23 @@ export type OpType =
   | "prize.redeem"
   | "me.notifications"
   | "household.profiles"
-  | "suggestion.decline";
+  | "suggestion.decline"
+  | PopupOpType;
+
+export type PopupOpType =
+  | "popup.create"
+  | "popup.invite"
+  | "popup.member"
+  | "popup.answer"
+  | "popup.leave"
+  | "popup.item.add"
+  | "popup.item"
+  | "popup.item.admin"
+  | "popup.settings"
+  | "popup.dates"
+  | "popup.close"
+  | "popup.pay"
+  | "popup.seen";
 
 export type Op = {
   id: string;

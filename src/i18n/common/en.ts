@@ -119,6 +119,11 @@ const en = {
       skinUnlock: "I unlock a skin",
       productNews: "Kilist news",
       dailyReminder: "Daily game reminder",
+      popupInvite: "I'm invited to a pop-up",
+      popupActivity: "Something comes back up for grabs, or someone takes my item",
+      popupReminder: "Reminder for what I took",
+      popupMoney: "Someone pays me, or answers my payment",
+      popupEnded: "A pop-up ends: who owes whom",
     } as Record<string, string>,
     choices: {
       none: "Off",
@@ -302,6 +307,7 @@ const en = {
     stampSkip: "Skipped",
   },
   home: {
+    popups: "Pop-ups",
     admin: "Admin",
     createAccount: "Create an account to sync and share",
     confirmEmail: "Confirm your email to share your household",
