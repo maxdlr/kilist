@@ -35,11 +35,11 @@ const AdminHome = () => {
         tiles={[
           { value: number(stats?.growth.users), label: "Users" },
           { value: number(stats?.use.activeWeek), label: "Active this week" },
-          { value: number(stats?.shopping.trips), label: "Trips this week" },
+          { value: number(stats?.use.activeToday), label: "Active today" },
         ]}
       />
       <ASection title="Insights">
-        <ARow first label="Stats" value="Growth, use, business" href="/admin/stats" left={<Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />} />
+        <ARow first label="Stats" value="Growth, use, paid features" href="/admin/stats" left={<Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />} />
       </ASection>
       <ASection title="Manage">
         <ARow first label="Users" value={number(stats?.growth.users)} href="/admin/users" left={<Icon d="M16 19a4 4 0 0 0-8 0M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />} />
@@ -49,7 +49,7 @@ const AdminHome = () => {
       </ASection>
       <ASection title="Tools">
         <ARow first label="Emails" value="Templates, history" href="/admin/emails" left={<Icon d="M3 6h18v12H3zM3 7l9 6 9-6" />} />
-        <ARow label="News" value="Push and Home card" href="/admin/news" left={<Icon d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />} />
+        <ARow label="News" value="Push and List card" href="/admin/news" left={<Icon d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />} />
         <ARow label="Jobs and action log" href="/admin/jobs" left={<Icon d="M14 6l4 4M4 20l9-9M13 5l6 6-3 3-6-6z" />} />
       </ASection>
       <View />

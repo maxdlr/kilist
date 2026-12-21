@@ -1,7 +1,7 @@
 import type { Lang } from "@/i18n";
-import type { RoastCopy } from "./roast/copy/en";
+import type { CalmCopy } from "./calm/copy/en";
 
-export type SkinCopy = RoastCopy;
+export type SkinCopy = CalmCopy;
 
 export type ActionColors = { fill: string; ink: string; line: string };
 
@@ -83,7 +83,6 @@ export interface Skin {
   id: string;
   name: string;
   tagline: string;
-  premium: boolean;
   statusBarOnGround: "light" | "dark";
   textCase: TextCase;
   splash?: "centered";
@@ -113,7 +112,6 @@ export interface Skin {
     alert: string;
     onAlert: string;
     success: string;
-    premium: string;
     levels: Record<LevelNumber, string>;
     onLevel: string;
     sheets: { fill: string; ink: string }[];

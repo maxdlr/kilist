@@ -10,7 +10,7 @@ import useAuthFlow, { type AuthMode } from "@/hooks/screens/useAuthFlow";
 import useStatusBarStyle from "@/hooks/useStatusBarStyle";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
 import AnimationService from "@/services/animation";
-import { SkinScreen } from "@/skins/screens";
+import { CalmLoading } from "@/skins/calm/screens/States";
 import type { Skin } from "@/skins/types";
 import { useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, View } from "react-native";
@@ -50,7 +50,7 @@ const LoginScreen = () => {
     );
   };
 
-  if (flow.creating) return <SkinScreen slot="Loading" />;
+  if (flow.creating) return <CalmLoading />;
 
   const screen = (
     <AvoidKeyboard>

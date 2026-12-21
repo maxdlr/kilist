@@ -16,16 +16,9 @@ const snapshot = {
   household: { id: 1, joinCode: "ABC", members: [] },
   mainList: { id: 1, title: "Main", isMain: true },
   foods: [{ id: 1, name: "Milk", inStockScore: 0.5, lists: [1], histories: [] }],
-  frequencies: [],
   playedAt: [],
-  openShopList: null,
-  dashboard: {
-    shopLists: { latest: { bought: 0, snoozed: 0 }, total: 0 },
-    swipes: { latest: { swiped: 0 }, total: 0 },
-  },
-  prizes: { balance: 0, premium: true, prizes: [] },
-  recentSwipes: [],
-} as unknown as Snapshot;
+  unlocks: [],
+} as Snapshot;
 
 const signIn = () =>
   applySyncResponse({ acks: [], ids: {}, retry: false, serverTime: "", hash: "h", snapshot });
@@ -63,8 +56,8 @@ describe("waiting to be back online", () => {
 
   it("clears once the queue gets through", async () => {
     signIn();
-    const op = enqueue("swipe", { foodId: 1, isInStock: false });
-    expect(op).toBeTruthy();
+    enqueue("swipe", { foodId: 1, isInStock: false });
+    expect(pendingCount()).toBe(1);
     client(offline);
     await syncNow();
 

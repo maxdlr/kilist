@@ -5,7 +5,6 @@ const memory = vi.hoisted(() => ({ db: null as any }));
 const RULES = vi.hoisted(() => ({
   suggestions: {},
   swipe: { deckSize: 10 },
-  tickets: {},
   shop: {},
   products: {},
 }));
@@ -14,7 +13,7 @@ vi.mock("../db", () => ({
   default: new Proxy({}, { get: (_target, key) => memory.db[key] }),
 }));
 vi.mock("../bundledCatalog.json", () => ({
-  default: { foodBanks: { en: [] }, prizes: [], rules: RULES },
+  default: { foodBanks: { en: [] }, unlocks: [], rules: RULES },
 }));
 
 const store = await import("../store");
@@ -41,7 +40,7 @@ describe("the pack shipped inside the app", () => {
   it("gives way to a downloaded pack", () => {
     memory.db.saveValue("catalog", {
       foodBanks: { en: [] },
-      prizes: [],
+      unlocks: [],
       rules: { ...RULES, swipe: { deckSize: 12 } },
     });
 

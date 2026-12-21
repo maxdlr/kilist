@@ -68,8 +68,6 @@ const HouseholdScreen = () => {
           <ARow key={list.id} first={index === 0} label={list.isMain ? `${list.title} · main` : list.title} value={`${list.foods} foods`} href={`/admin/lists/${list.id}`} />
         ))}
         <ARow label="Foods" value={`${home.foods} · ${home.needed} needed`} href={`/admin/foods?householdId=${home.id}&householdName=${encodeURIComponent(label)}`} />
-        <ARow label="Shopping trips" value={`${home.trips.count} · last ${when(home.trips.last)}`} />
-        <ARow label="Races" value={`${home.races.count} · last ${when(home.races.last)}`} />
       </ASection>
 
       <ASection title="Settings">
@@ -99,7 +97,7 @@ const HouseholdScreen = () => {
             setConfirm({
               title: `Delete ${label}?`,
               line: "This can't be undone. These go too:",
-              losses: [`${home.foods} foods and their history`, `${home.lists.length} lists`, `${home.trips.count} shopping trips`],
+              losses: [`${home.foods} foods and their history`, `${home.lists.length} lists`],
               action: "Delete household",
               typeToConfirm: "DELETE",
               onConfirm: async () => {

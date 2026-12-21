@@ -17,7 +17,6 @@ const paint = CALM_THEMES.find(
 const calm: SkinSource = {
   id: "calm",
   name: "Calm",
-  premium: false,
   statusBarOnGround: paint.statusBarOnGround,
   textCase: "none",
   splash: "centered",

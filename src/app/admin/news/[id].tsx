@@ -47,7 +47,7 @@ const PastNews = ({ news }: { news: AdminNews }) => {
       </ASection>
       <ASection
         title="Who took the bait"
-        note="Counted once per phone. Home card opens don't need the push, so they can outnumber phones reached."
+        note="Counted once per phone. List card opens don't need the push, so they can outnumber phones reached."
       >
         <ARow first label="Opened" value={String(news.engagement.opened)} />
         <ARow
@@ -58,7 +58,7 @@ const PastNews = ({ news }: { news: AdminNews }) => {
               : String(news.engagement.pushOpens)
           }
         />
-        <ARow label="From the Home card" value={String(news.engagement.cardOpens)} />
+        <ARow label="From the List card" value={String(news.engagement.cardOpens)} />
         <ARow label="Closed without opening" value={String(news.engagement.closed)} />
       </ASection>
       {LANGS.map((lang) => {

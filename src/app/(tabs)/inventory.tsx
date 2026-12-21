@@ -1,7 +1,7 @@
 import BackBar from "@/components/elements/BackBar";
 import { MaxContentWidth } from "@/constants/theme";
 import { InventoryProvider } from "@/providers/InventoryProvider";
-import { SkinScreen } from "@/skins/screens";
+import Inventory from "@/skins/calm/screens/Inventory";
 import { ListType } from "@/types/model";
 import { StyleSheet, View } from "react-native";
 import useSWR from "swr";
@@ -14,7 +14,7 @@ const ListsScreen = () => {
     <View style={styles.container}>
       <InventoryProvider listIds={id}>
         <BackBar>
-          <SkinScreen slot="Inventory" />
+          <Inventory />
         </BackBar>
       </InventoryProvider>
     </View>

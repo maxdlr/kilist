@@ -12,7 +12,6 @@ export type AdminUserRow = {
   username: string;
   email: string;
   type: "user" | "admin";
-  skin: string;
   language: string | null;
   deviceLanguage: string | null;
   household: Ref | null;
@@ -21,12 +20,9 @@ export type AdminUserRow = {
 
 export type AdminUser = Omit<AdminUserRow, "household"> & {
   createdAt: string;
-  stats: { answers: number; trips: number; points: number; sessions: number };
-  household: Ref & { members: number; foods: number; lists: number; trips: number };
-  premium: { active: boolean; forEveryone: boolean; source: "points" | "gift" | "purchase" | null; at: string | null };
-  unlocks: { prizeId: string; source: "points" | "gift" | "purchase"; at: string }[];
-  features?: { featureId: string; feature: string; price: number; owned: boolean; source: "points" | "gift" | "purchase" | null; at: string | null }[];
-  skins: { prizeId: string; skin: string; name: string; price: number; owned: boolean }[];
+  stats: { answers: number; sessions: number };
+  household: Ref & { members: number; foods: number; lists: number };
+  features: { featureId: string; feature: string; price: number; owned: boolean; source: "points" | "gift" | "purchase" | null; at: string | null }[];
   actions: AdminAction[];
 };
 
@@ -50,8 +46,6 @@ export type AdminHousehold = {
   lists: { id: number; title: string; isMain: boolean; foods: number }[];
   foods: number;
   needed: number;
-  trips: { count: number; last: string | null };
-  races: { count: number; last: string | null };
   actions: AdminAction[];
 };
 
@@ -62,7 +56,6 @@ export type AdminFoodRow = {
   name: string;
   icon: string | null;
   inStockScore: number;
-  snoozedUntil: string | null;
   household: Ref | null;
 };
 
@@ -71,7 +64,6 @@ export type AdminFood = AdminFoodRow & {
   household: Ref;
   history: { user: string | null; answer: "have" | "need" | "unsure"; at: string }[];
   lists: { id: number; title: string; isMain: boolean }[];
-  usuallyNext: { id: number; name: string; times: number }[];
   actions: AdminAction[];
   frequencyDays?: number | null;
   scoring?: {
@@ -108,11 +100,8 @@ export type AdminInstallStats = {
   retention: { day1: Retention; day7: Retention; day30: Retention };
   rounds: number;
   cardsPerRound: number | null;
-  runs: number;
-  suggestionsTaken: number;
   foodsPerInventory: number | null;
-  skins: Split;
-  gates: { household: number; versus: number; signups: number; signupsAfterGate: number; conversion: number | null };
+  gates: { household: number; signups: number; signupsAfterGate: number; conversion: number | null };
   versions: Split;
   errors: number;
 };
@@ -132,35 +121,21 @@ export type AdminStats = {
     signups: { day: string; count: number }[];
     languages: { fr: number; en: number; phone: number; phoneFr: number; phoneEn: number };
   };
-  firstDays: { pickedFive: Rate; firstGame: Rate; firstTrip: Rate; retention: { day1: Rate; day7: Rate; day30: Rate } };
+  firstDays: { pickedFive: Rate; firstGame: Rate; retention: { day1: Rate; day7: Rate; day30: Rate } };
   use: {
     activeToday: number;
     activeWeek: number;
     gamesFinished: number | null;
     unsure: number | null;
     mostUnsure: string[];
-    skins: { skin: string; share: number | null }[];
-  };
-  shopping: {
-    trips: number;
-    itemsPerTrip: number | null;
-    tripMinutes: number | null;
-    suggestionsShown: number;
-    suggestionsTaken: number | null;
-    mostBought: { name: string; count: number }[];
   };
   business: {
-    earned: number;
-    spent: number;
-    givenByAdmins: number;
-    averageBalance: number;
-    nearUnlock: number;
-    unlocks: { skin: string; total: number; points: number; gift: number; purchase: number }[];
+    unlocks: { feature: string; total: number; gift: number; purchase: number }[];
   };
   health: { foodsWithoutIcon: number; topMissingIcons: string[]; emptyHouseholds: number; neverActive: number };
 };
 
-export type AdminEmailTemplate = { id: string; skin: string | null; subject: string };
+export type AdminEmailTemplate = { id: string; subject: string };
 
 export type AdminEmailPreview = {
   id: string;
@@ -190,13 +165,13 @@ const EMAIL_TITLES: Record<string, string> = {
   releaseUpdate: "Release update",
   memberLeft: "Someone leaves the household",
   purchaseConfirm: "Purchase confirmation",
-  skinUnlock: "Skin unlock",
 };
 
-export const emailTitle = (id: string, skin?: string | null) => {
-  const title = EMAIL_TITLES[id] ?? id;
-  return skin ? `${title}: ${skin.charAt(0).toUpperCase()}${skin.slice(1)}` : title;
-};
+const FEATURE_NAMES: Record<string, string> = { customTheme: "Custom color" };
+
+export const featureName = (feature: string) => FEATURE_NAMES[feature] ?? feature;
+
+export const emailTitle = (id: string) => EMAIL_TITLES[id] ?? id;
 
 export const query = (params: Record<string, string | number | undefined | false>) => {
   const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== "" && value !== false);

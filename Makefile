@@ -42,7 +42,7 @@ release: ## Build a release APK against the production API
 	echo "Building Kilist $(VERSION) ($(COMMIT)) for $(RELEASE_API_URL)"
 	CI=1 EXPO_NO_GIT_STATUS=1 npx expo prebuild -p android --no-install
 	curl -fsS $(RELEASE_API_URL)/catalog -o $(BUNDLED_CATALOG) || { echo null > $(BUNDLED_CATALOG); echo "✘ Could not download the pack from $(RELEASE_API_URL)/catalog"; exit 1; }
-	node -e "const pack = require('./$(BUNDLED_CATALOG)'); if (!pack || !pack.foodBanks || !pack.rules || !Array.isArray(pack.prizes)) process.exit(1)" || { echo null > $(BUNDLED_CATALOG); echo "✘ The downloaded pack is not valid"; exit 1; }
+	node -e "const pack = require('./$(BUNDLED_CATALOG)'); if (!pack || !pack.foodBanks || !pack.rules || !Array.isArray(pack.unlocks)) process.exit(1)" || { echo null > $(BUNDLED_CATALOG); echo "✘ The downloaded pack is not valid"; exit 1; }
 	(cd android && EXPO_PUBLIC_API_URL=$(RELEASE_API_URL) NODE_ENV=production ./gradlew assembleRelease -PreactNativeArchitectures=$(RELEASE_ABIS) $(RELEASE_SIGNING) --console=plain) || { echo null > $(BUNDLED_CATALOG); exit 1; }
 	echo null > $(BUNDLED_CATALOG)
 	unzip -p $(RELEASE_APK) assets/index.android.bundle | grep -aq '$(RELEASE_API_URL)' || { echo "✘ APK does not contain $(RELEASE_API_URL)"; exit 1; }
@@ -74,7 +74,7 @@ ios-release: ## Build a signed iPhone IPA against the production API (needs IOS_
 	echo "Building Kilist $(VERSION) ($(COMMIT)) as $(IOS_BUNDLE_ID) for $(RELEASE_API_URL)"
 	CI=1 EXPO_NO_GIT_STATUS=1 npx expo prebuild -p ios
 	curl -fsS $(RELEASE_API_URL)/catalog -o $(BUNDLED_CATALOG) || { echo null > $(BUNDLED_CATALOG); echo "✘ Could not download the pack from $(RELEASE_API_URL)/catalog"; exit 1; }
-	node -e "const pack = require('./$(BUNDLED_CATALOG)'); if (!pack || !pack.foodBanks || !pack.rules || !Array.isArray(pack.prizes)) process.exit(1)" || { echo null > $(BUNDLED_CATALOG); echo "✘ The downloaded pack is not valid"; exit 1; }
+	node -e "const pack = require('./$(BUNDLED_CATALOG)'); if (!pack || !pack.foodBanks || !pack.rules || !Array.isArray(pack.unlocks)) process.exit(1)" || { echo null > $(BUNDLED_CATALOG); echo "✘ The downloaded pack is not valid"; exit 1; }
 	rm -rf $(IOS_BUILD_DIR)
 	mkdir -p $(IOS_BUILD_DIR)
 	EXPO_PUBLIC_API_URL=$(RELEASE_API_URL) NODE_ENV=production xcodebuild archive -workspace ios/kilist.xcworkspace -scheme kilist -configuration Release -destination 'generic/platform=iOS' -archivePath $(IOS_ARCHIVE) -allowProvisioningUpdates DEVELOPMENT_TEAM=$(IOS_TEAM_ID) CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER=$(IOS_BUNDLE_ID) || { echo null > $(BUNDLED_CATALOG); exit 1; }

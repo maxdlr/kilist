@@ -3,7 +3,6 @@ import { useAccountGate } from "@/providers/AccountGateProvider";
 import useAuth from "@/providers/AuthProvider";
 import useHousehold from "@/providers/HouseholdProvider";
 import { useSkin } from "@/providers/SkinProvider";
-import useTickets from "@/providers/TicketsProvider";
 import { useReportFeedback } from "@/providers/FeedbackStore";
 import useMark from "@/providers/MarkProvider";
 import { LANGUAGE_NAMES } from "@/i18n";
@@ -24,13 +23,12 @@ const useAccount = () => {
   const { household, switchHousehold } = useHousehold();
   const report = useReportFeedback();
   const { mark } = useMark();
-  const { counter } = useTickets();
   const [openPanel, setPanel] = useState<AccountPanel | null>(null);
   const needsEmailCode = !isGuest && !!user && !user.emailConfirmedAt;
   const askForEmailCode = () => setPanel("emailCode");
   const setOpenPanel = (panel: AccountPanel | null) => {
     if (isGuest && (panel === "qr" || panel === "switch" || panel === "householdName")) {
-      requireAccount("household");
+      requireAccount();
       return;
     }
     if (needsEmailCode && (panel === "qr" || panel === "switch")) {
@@ -76,7 +74,7 @@ const useAccount = () => {
 
   const shareCode = async () => {
     if (isGuest) {
-      requireAccount("household");
+      requireAccount();
       return;
     }
     if (needsEmailCode) {
@@ -128,7 +126,6 @@ const useAccount = () => {
     joinCode,
     householdName: household?.name ?? user?.household.name,
     members: household?.members ?? [],
-    balance: counter?.balance ?? 0,
     openPanel,
     setOpenPanel,
     closePanel,
@@ -136,13 +133,10 @@ const useAccount = () => {
     shareCode,
     openCredits: () => setOpenPanel("credits"),
     openLanguage: () => setOpenPanel("language"),
-    hasThemes: skin.themes.length > 1,
     themeName: skin.theme?.name,
     openTheme: () => setOpenPanel("theme"),
     openName: () => setOpenPanel("name"),
     openHouseholdName: () => setOpenPanel("householdName"),
-    openLooks: () => router.navigate("/looks"),
-    looksLabel: skin.copy.prizes.sectionTitle,
     openNotifications: () => setOpenPanel("notifications"),
     needsEmailCode,
     openEmailCode: () => setOpenPanel("emailCode"),

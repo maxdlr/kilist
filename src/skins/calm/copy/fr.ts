@@ -1,4 +1,3 @@
-import countRange from "@/utils/countRange";
 import type { SkinCopy } from "../../types";
 
 const fr: SkinCopy = {
@@ -11,9 +10,8 @@ const fr: SkinCopy = {
     5: "Plein",
   },
   tabs: {
-    index: "Accueil",
+    index: "Liste",
     inventory: "Garde-manger",
-    shop: "Liste",
     swipe: "Jouer",
     account: "Réglages",
     admin: "Admin",
@@ -45,7 +43,6 @@ const fr: SkinCopy = {
     pull: "Tire pour actualiser",
   },
   errors: {
-    dashboardLabel: "Connexion impossible",
     title: "Connexion impossible.",
     nameMissing: "Donne-lui d'abord un nom",
   },
@@ -70,11 +67,6 @@ const fr: SkinCopy = {
     householdTitle: "Partager demande un compte",
     householdLine:
       "Pour partager ta liste avec ton foyer, crée un compte. Tout ce que tu as fait est conservé.",
-    versusTitle: "Versus demande un compte",
-    versusLine:
-      "Versus se joue avec ton foyer, il faut donc un compte. Tout ce que tu as fait est conservé, et Versus se débloque avec les tickets gagnés une fois ton compte créé.",
-    specialListsTitle: "Les listes spéciales demandent un compte",
-    specialListsLine: "Les listes spéciales se partagent avec d'autres personnes, elles demandent donc un compte. Tout ce que tu as fait est gardé.",
     reminderTitle: "Garder ce que Kilist a appris",
     reminderLine:
       "Après une semaine, Kilist connaît bien tes habitudes. Un compte les garde si tu perds ou changes de téléphone.",
@@ -127,63 +119,17 @@ const fr: SkinCopy = {
     finish: "Terminer",
     saved: (count: number) => `${count} ajouté${count > 1 ? "s" : ""}.`,
   },
-  home: {
-    headline: (low: number, high: number) =>
-      high === 0
-        ? "Tout est en ordre."
-        : `${countRange(low, high)} ${high <= 1 ? "chose" : "choses"} à acheter.`,
-    shop: "Ouvrir la liste",
-    swipe: "Trier les produits",
-    tally: (foods: number, shops: number, swipes: number) =>
-      `${foods} produits · ${shops} courses · ${swipes} tris`,
-  },
   swipe: {
-    startLabel: () => "",
-    startTitle: "Quelques produits à trier",
-    startLine: (count: number) => `${count} produits. Environ trente secondes.`,
     start: "Commencer",
-    dignity: "Progression",
-    stampIn: "J'en ai",
-    stampOut: "Il en faut",
-    stampUnsure: "Je ne sais pas",
     out: "Il en faut",
     unsure: "Je ne sais pas",
     inStock: "J'en ai",
-    taunts: [() => ""],
-    overTitle: "C'est fait.",
-    overDignity: "",
-    overScore: "",
-    overWelcome: "Ajouté à ta liste",
-    overNothing: "Rien de nouveau à acheter. La liste est à jour.",
-    overNext: () => "",
-    overShop: "Ouvrir la liste",
-    overAgain: "Fermer",
-    tomorrowLabel: () => "",
-    tomorrowTitle: "Rien à trier.",
-    tomorrowLine: "Tu as déjà tout trié aujourd'hui. La liste est à jour.",
-    tomorrowAction: "Ouvrir la liste",
-    emptyLabel: "",
     emptyTitle: "Rien à trier.",
     emptyLine: "Kilist te préviendra quand quelque chose risque de manquer.",
-    playAgain: "Nouvelle partie",
+    playMore: (count: number) => `Trier ${count} de plus`,
     allChecked: "Tout est trié. Ta liste est parfaitement à jour.",
   },
   shop: {
-    toGo: (count: number) => `Encore ${count}`,
-    stop: "Arrêter",
-    flip: "Inverser",
-    byName: "A-Z",
-    byScore: "Besoin",
-    bought: "Acheté",
-    later: "La prochaine fois",
-    hintLater: "← La prochaine fois",
-    hintBought: "Acheté →",
-    suggestion: "Tant que tu y es",
-    doneLabel: (bought: number) => `${bought} acheté${bought > 1 ? "s" : ""}`,
-    doneTitle: "C'est fait.",
-    doneLine: "Tout est coché.",
-    doneAction: "Retour à aujourd'hui",
-    emptyLabel: "",
     emptyTitle: "Rien à acheter.",
     emptyLine: "La liste se remplit au fil de tes tris.",
   },
@@ -195,7 +141,6 @@ const fr: SkinCopy = {
     delete: "Supprimer",
     add: "Ajouter",
     deleteCount: (count: number) => `Retirer ${count}`,
-    emptyLabel: "0 produit",
     emptyTitle: "Ton garde-manger est vide.",
     addSuggested: "Produits courants",
     addOwn: "Ajouter les miens",
@@ -223,8 +168,8 @@ const fr: SkinCopy = {
         line: "Glisse à droite s'il t'en reste, à gauche s'il n'y en a plus, en haut si tu ne sais pas.",
       },
       {
-        title: "Au magasin,\nglisse chaque produit quand tu l'achètes.",
-        line: "À droite quand il est dans ton panier, à gauche pour le garder pour la prochaine fois.",
+        title: "Au magasin,\nouvre simplement ta liste.",
+        line: "Quand tu en as de nouveau, dis-le dans le jeu et il quitte ta liste.",
       },
       {
         title: "Kilist apprend tes habitudes.",
@@ -236,12 +181,10 @@ const fr: SkinCopy = {
     skip: "Passer",
   },
   account: {
-    hello: (name: string) => name,
     household: "Foyer",
     householdFallback: "Foyer",
     share: "Partager",
     qr: "QR",
-    you: " (toi)",
     switch: "Changer de foyer",
     suggested: "Revoir l'introduction",
     refine: "Affiner tes produits avec notre banque",
@@ -275,43 +218,6 @@ const fr: SkinCopy = {
       `${dry ? "Essai" : "Lancé"} ${when} : ${summary}`,
     never: "Jamais lancé",
     adminsOnly: "Réservé aux admins",
-  },
-  tickets: {
-    counter: "Points",
-    cardTag: (count: number) => `+${count} points`,
-    bonus: (count: number) => `+${count} points`,
-    balance: (count: number) => `${count} points`,
-    nextPrize: (missing: number, name: string) =>
-      `${missing} points avant ${name}`,
-    canAfford: (name: string) => `Assez de points pour ${name}.`,
-    allOwned: "Tu as tous les styles.",
-    cashOut: (count: number) => `+${count}`,
-    rowSwipes: (count: number) => `${count} produits`,
-    rowBonus: "En plus",
-    rowBalance: "Solde",
-  },
-  prizes: {
-    row: (balance: number) => `Apparence · ${balance} points`,
-    title: "Apparence",
-    balance: (count: number) =>
-      `Tu as ${count} points. Chaque produit trié en ajoute 10, et les points débloquent d'autres styles.`,
-    wear: "Utiliser",
-    wearing: "Utilisé",
-    redeem: (price: number) => `Débloquer · ${price} points`,
-    missing: (count: number) => `Encore ${count} points`,
-    free: "Gratuit",
-    premium: "Premium",
-    redeemed: (name: string) => `${name} débloqué.`,
-    sectionTitle: "Styles",
-    progress: (have: number, price: number) => `${have} / ${price} points`,
-    sectionLine: (count: number) =>
-      `${count} points. Chaque produit trié en ajoute 10.`,
-    locked: (count: number) => `Verrouillé · encore ${count} points`,
-    needsAccount: "Verrouillé · compte nécessaire",
-    needsFirst: (name: string) => `Verrouillé · débloque d'abord ${name}`,
-    buy: (price: string) => `Acheter · ${price}`,
-    storeSoon: "L'achat n'est pas encore disponible.",
-    earnHint: "Trie des produits pour gagner des points.",
   },
 };
 

@@ -1,6 +1,5 @@
 import common from "@/i18n/common";
 import useAxios from "@/hooks/useAxios";
-import { getCatalog } from "@/offline/catalog";
 import { countSignup } from "@/offline/stats";
 import { onSessionEnded } from "@/offline/engine";
 import { GUEST_USER_ID, makeGuestSnapshot } from "@/offline/guest";
@@ -18,7 +17,6 @@ import {
 } from "@/offline/store";
 import axios from "@/services/axios";
 import { askGoogleIdToken } from "@/services/googleSignIn";
-import { DEFAULT_SKIN_ID } from "@/skins";
 import { problemOf, type Problem } from "@/utils/problem";
 import { UserType } from "@/types/model";
 import React, {
@@ -121,7 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (isLoading || user || isSessionEnded()) return;
-    startGuest(makeGuestSnapshot("", DEFAULT_SKIN_ID, getCatalog()?.prizes));
+    startGuest(makeGuestSnapshot(""));
     clearCache();
     mutateUser();
   }, [isLoading, user, clearCache, mutateUser]);

@@ -195,7 +195,7 @@ const NewsForm = ({ news, template }: { news?: AdminNews; template?: AdminNews }
           </View>
         </View>
       </ASection>
-      <ASection title="Action" note="Tapping the push or the Home card takes people there.">
+      <ASection title="Action" note="Tapping the push or the List card takes people there.">
         <View style={styles.pad}>
           <ASelect
             label="View"

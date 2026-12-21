@@ -2,8 +2,7 @@ import db from "./db";
 import { bundledCatalog } from "./bundledCatalog";
 import { setFoodBanks } from "./foodNames";
 import { hasRules, setRules } from "./rules";
-import { exportGuestState, hasLearnedAnything, prizeEntries } from "./guest";
-import { keepStaleSpecialLists } from "@/special-lists/snapshot";
+import { exportGuestState, hasLearnedAnything } from "./guest";
 import { applyOp, toState } from "./reducer";
 import { countStat, setStatsSource } from "./stats";
 import type { Catalog, LocalState, Op, OpType, Snapshot, SyncResponse } from "./types";
@@ -23,19 +22,7 @@ const CACHE_PREFIX = "http:";
 
 const FIRST_TEMP_ID = -2;
 const MAX_ATTEMPTS = 5;
-const ID_FIELDS = [
-  "foodId",
-  "shopListId",
-  "listId",
-  "tempId",
-  "specialListId",
-  "itemId",
-  "memberId",
-  "toId",
-  "fromId",
-  "paymentId",
-  "handTo",
-];
+const ID_FIELDS = ["foodId", "listId", "tempId"];
 
 const uuid = () =>
   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
@@ -53,8 +40,6 @@ let owner: number | null = null;
 let sessionEnded = false;
 let guest = false;
 let state: LocalState | null = null;
-let guestBeforeHeld: LocalState | null = null;
-let guestHeld: Op | null = null;
 const listeners = new Set<() => void>();
 
 const rebuild = () => {
@@ -82,29 +67,15 @@ const load = () => {
   nextTemp = db.loadValue<number>(KEY_NEXT_TEMP) ?? FIRST_TEMP_ID;
   owner = db.loadValue<number>(KEY_OWNER) ?? null;
   sessionEnded = db.loadValue<boolean>(KEY_ENDED) ?? false;
-  ops = db.loadOps().map((op) => (op.held ? release(op) : op));
+  ops = db.loadOps();
   guest = db.loadValue<boolean>(KEY_GUEST) ?? false;
   if (guest) {
     const saved = db.loadValue<LocalState>(KEY_GUEST_STATE);
-    state = saved ? { ...saved, runs: saved.runs ?? [] } : null;
+    state = saved ? { ...saved, unlocks: saved.unlocks ?? [] } : null;
     if (!state) guest = false;
     return;
   }
   rebuild();
-};
-
-const release = (op: Op) => {
-  const ready = { ...op, held: false };
-  db.updateOp(ready);
-  return ready;
-};
-
-const releaseAll = () => {
-  guestBeforeHeld = null;
-  guestHeld = null;
-  if (!ops.some((op) => op.held)) return false;
-  ops = ops.map((op) => (op.held ? release(op) : op));
-  return true;
 };
 
 const persistGuest = () => db.saveValue(KEY_GUEST_STATE, state);
@@ -167,10 +138,6 @@ export const applyCatalog = (catalog: Catalog) => {
     rebuild();
     notify();
   }
-  if (!isGuest()) return;
-  state!.prizes.prizes = prizeEntries(catalog.prizes, state!.prizes.prizes);
-  persistGuest();
-  notify();
 };
 
 export const isIntroPending = () => db.loadValue<boolean>(KEY_INTRO) === true;
@@ -197,53 +164,14 @@ export const getHash = () => {
   return hash;
 };
 
-const readyOps = () => {
-  const firstHeld = ops.findIndex((op) => op.held);
-  return firstHeld === -1 ? ops : ops.slice(0, firstHeld);
-};
-
 export const pendingOps = (limit?: number) => {
   load();
-  const ready = readyOps();
-  return limit === undefined ? [...ready] : ready.slice(0, limit);
+  return limit === undefined ? [...ops] : ops.slice(0, limit);
 };
 
 export const pendingCount = () => {
   load();
-  return readyOps().length;
-};
-
-export const heldOp = (): Op | null => {
-  load();
-  if (guest) return guestHeld;
-  const last = ops[ops.length - 1];
-  return last?.held ? last : null;
-};
-
-export const undoHeld = (): Op | null => {
-  load();
-  if (guest) {
-    if (!guestHeld || !guestBeforeHeld) return null;
-    const undone = guestHeld;
-    state = guestBeforeHeld;
-    guestBeforeHeld = null;
-    guestHeld = null;
-    persistGuest();
-    notify();
-    return undone;
-  }
-  const last = ops[ops.length - 1];
-  if (!last?.held) return null;
-  db.deleteOp(last.id);
-  ops = ops.slice(0, -1);
-  rebuild();
-  notify();
-  return last;
-};
-
-export const releaseHeld = () => {
-  load();
-  if (releaseAll()) notify();
+  return ops.length;
 };
 
 export const allocateTempId = () => {
@@ -259,25 +187,14 @@ export const resolveAlias = (id: number) => {
   return aliases[String(id)] ?? id;
 };
 
-let lastSuggested: number | null = null;
-
-const recordStats = (type: OpType, payload: Record<string, any>, result: unknown, runsBefore: number, roundsBefore: number) => {
+const recordStats = (type: OpType, roundsBefore: number) => {
   if (type === "swipe") countStat("cards");
   if (type === "swipe.complete" && state!.playedAt.length > roundsBefore) countStat("rounds");
-  if (type === "shop.buy" && lastSuggested !== null && Number(payload.foodId) === lastSuggested) {
-    countStat("suggestionsTaken");
-  }
-  if (type === "shop.buy" || type === "shop.snooze") {
-    lastSuggested = Array.isArray(result) && typeof result[0] === "number" ? result[0] : null;
-  }
-  if (state!.dashboard.shopLists.total > runsBefore) countStat("runs");
 };
 
-export const enqueue = (type: OpType, payload: Record<string, any>, { hold = false }: { hold?: boolean } = {}) => {
+export const enqueue = (type: OpType, payload: Record<string, any>) => {
   load();
   if (!state) throw new Error("Offline store has no state");
-  releaseAll();
-  const runsBefore = state.dashboard.shopLists.total;
   const roundsBefore = state.playedAt.length;
   const op: Op = {
     id: uuid(),
@@ -285,23 +202,18 @@ export const enqueue = (type: OpType, payload: Record<string, any>, { hold = fal
     at: new Date().toISOString(),
     payload: remap(payload),
     attempts: 0,
-    ...(hold && { held: true }),
   };
   if (guest) {
-    if (hold) {
-      guestBeforeHeld = JSON.parse(JSON.stringify(state)) as LocalState;
-      guestHeld = op;
-    }
     const result = applyOp(state, op);
     persistGuest();
-    recordStats(type, payload, result, runsBefore, roundsBefore);
+    recordStats(type, roundsBefore);
     notify();
     return result;
   }
   db.insertOp(op);
   ops.push(op);
   const result = applyOp(state, op);
-  recordStats(type, payload, result, runsBefore, roundsBefore);
+  recordStats(type, roundsBefore);
   notify();
   return result;
 };
@@ -323,7 +235,7 @@ export const applySyncResponse = (response: SyncResponse) => {
     }
   }
 
-  const snapshot = response.snapshot ? keepStaleSpecialLists(response.snapshot, base) : null;
+  const snapshot = response.snapshot ?? null;
 
   db.transaction(() => {
     for (const op of ops) {

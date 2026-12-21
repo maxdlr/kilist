@@ -26,13 +26,13 @@ const sent = () => {
 beforeEach(() => {
   memory.db = createMemoryDb();
   store.resetStoreForTests();
-  store.startGuest(makeGuestSnapshot("Guest", "calm", []));
+  store.startGuest(makeGuestSnapshot("Guest"));
 });
 
 const today = () => memory.db.loadValue("keep:statsDays")?.at(-1);
 
 describe("anonymous stats", () => {
-  it("counts cards, rounds, runs and taken suggestions from real actions", () => {
+  it("counts cards and rounds from real actions", () => {
     const milk = call("post", "foods/create", { name: "Milk", listId: GUEST_LIST_ID });
     const eggs = call("post", "foods/create", { name: "Eggs", listId: GUEST_LIST_ID });
     call("put", `foods/swipe/edit/${milk.id}`, { isInStock: false });
@@ -40,12 +40,7 @@ describe("anonymous stats", () => {
     call("post", "swipe-list/complete", { tzOffset: 0 });
     call("post", "swipe-list/complete", { tzOffset: 0 });
 
-    store.getState()!.frequencies.push({ foodId: milk.id, nextFoodId: eggs.id, count: 3 });
-    const run = call("post", "shop-list/start");
-    call("put", `shop-list/edit/${run}`, { action: "buy", foodId: milk.id });
-    call("put", `shop-list/edit/${run}`, { action: "buy", foodId: eggs.id });
-
-    expect(today()).toMatchObject({ cards: 2, rounds: 1, runs: 1, suggestionsTaken: 1, foods: 2, guest: true, skin: "calm" });
+    expect(today()).toMatchObject({ cards: 2, rounds: 1, foods: 2, guest: true });
   });
 
   it("keeps the install id and pending days across logout", async () => {
@@ -86,7 +81,7 @@ describe("anonymous stats", () => {
   });
 
   it("credits a signup to a recent account gate", () => {
-    stats.countGate("household");
+    stats.countGate();
     stats.countSignup();
 
     expect(today()).toMatchObject({ gatesHousehold: 1, signups: 1, signupsAfterGate: 1 });

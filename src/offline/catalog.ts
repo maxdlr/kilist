@@ -16,7 +16,7 @@ export const getCatalog = () => {
 export const refreshCatalog = async (client: AxiosInstance) => {
   try {
     const { data } = await client.get<Catalog>("/catalog", { network: true } as object);
-    if (!data?.foodBanks || !Array.isArray(data.prizes) || !isRules(data.rules)) return;
+    if (!data?.foodBanks || !Array.isArray(data.unlocks) || !isRules(data.rules)) return;
     catalog = data;
     saveValue(KEY_CATALOG, data);
     applyCatalog(data);

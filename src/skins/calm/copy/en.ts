@@ -1,7 +1,4 @@
-import countRange from "@/utils/countRange";
-import type { RoastCopy } from "../../roast/copy/en";
-
-const calmCopy: RoastCopy = {
+const calmCopy = {
   tagline: "Quiet, no games.",
   levels: {
     1: "Needed",
@@ -11,9 +8,8 @@ const calmCopy: RoastCopy = {
     5: "Plenty",
   },
   tabs: {
-    index: "Home",
+    index: "List",
     inventory: "Pantry",
-    shop: "List",
     swipe: "Play",
     account: "Settings",
     admin: "Admin",
@@ -45,7 +41,6 @@ const calmCopy: RoastCopy = {
     pull: "Pull to refresh",
   },
   errors: {
-    dashboardLabel: "Couldn't connect",
     title: "Couldn't connect.",
     nameMissing: "Give it a name first",
   },
@@ -68,10 +63,6 @@ const calmCopy: RoastCopy = {
     later: "Not now",
     householdTitle: "Sharing needs an account",
     householdLine: "To share your list with your household, create an account. Everything you've done so far is kept.",
-    versusTitle: "Versus needs an account",
-    versusLine: "Versus is played with your household, so it needs an account. Everything you've done is kept, and Versus unlocks with tickets earned once you have one.",
-    specialListsTitle: "Special lists need an account",
-    specialListsLine: "Special lists are shared with other people, so they need an account. Everything you've done so far is kept.",
     reminderTitle: "Keep what Kilist has learned",
     reminderLine: "After a week, Kilist knows your habits well. An account keeps them safe if you lose or change your phone.",
     mergeTitle: "Keep this phone's items?",
@@ -122,63 +113,17 @@ const calmCopy: RoastCopy = {
     finish: "Finish",
     saved: (count: number) => `${count} added.`,
   },
-  home: {
-    headline: (low: number, high: number) =>
-      high === 0
-        ? "All set."
-        : `${countRange(low, high)} ${high === 1 ? "thing" : "things"} to buy.`,
-    shop: "Open the list",
-    swipe: "Sort items",
-    tally: (foods: number, shops: number, swipes: number) =>
-      `${foods} items · ${shops} shops · ${swipes} sorts`,
-  },
   swipe: {
-    startLabel: () => "",
-    startTitle: "A few items to sort",
-    startLine: (count: number) => `${count} items. About half a minute.`,
     start: "Start",
-    dignity: "Progress",
-    stampIn: "Have it",
-    stampOut: "Need it",
-    stampUnsure: "Not sure",
     out: "Need it",
     unsure: "Not sure",
     inStock: "Have it",
-    taunts: [() => ""],
-    overTitle: "Done.",
-    overDignity: "",
-    overScore: "",
-    overWelcome: "Added to your list",
-    overNothing: "Nothing new to buy. The list is up to date.",
-    overNext: () => "",
-    overShop: "Open the list",
-    overAgain: "Close",
-    tomorrowLabel: () => "",
-    tomorrowTitle: "Nothing to sort.",
-    tomorrowLine: "You've sorted today. The list is up to date.",
-    tomorrowAction: "Open the list",
-    emptyLabel: "",
     emptyTitle: "Nothing to sort.",
     emptyLine: "Kilist will ask when something might be running low.",
-    playAgain: "Play again",
+    playMore: (count: number) => `Sort ${count} more`,
     allChecked: "Everything is sorted. Your list is spot on.",
   },
   shop: {
-    toGo: (count: number) => `${count} to go`,
-    stop: "Stop",
-    flip: "Flip",
-    byName: "A-Z",
-    byScore: "Need",
-    bought: "Bought",
-    later: "Next time",
-    hintLater: "← Next time",
-    hintBought: "Bought →",
-    suggestion: "While you're there",
-    doneLabel: (bought: number) => `${bought} bought`,
-    doneTitle: "Done.",
-    doneLine: "Everything is ticked off.",
-    doneAction: "Back to today",
-    emptyLabel: "",
     emptyTitle: "Nothing to buy.",
     emptyLine: "The list fills itself as you sort items.",
   },
@@ -190,7 +135,6 @@ const calmCopy: RoastCopy = {
     delete: "Delete",
     add: "Add",
     deleteCount: (count: number) => `Remove ${count}`,
-    emptyLabel: "0 items",
     emptyTitle: "Your pantry is empty.",
     addSuggested: "Common items",
     addOwn: "Add my own",
@@ -215,8 +159,8 @@ const calmCopy: RoastCopy = {
         line: "Swipe right if you still have some, left if you're out, up if you're not sure.",
       },
       {
-        title: "In the store,\nswipe each item as you buy it.",
-        line: "Right when it's in your basket, left to keep it for next time.",
+        title: "In the store,\njust open your list.",
+        line: "Once you have it again, say so in the game and it leaves your list.",
       },
       {
         title: "Kilist learns your habits.",
@@ -228,12 +172,10 @@ const calmCopy: RoastCopy = {
     skip: "Skip",
   },
   account: {
-    hello: (name: string) => name,
     household: "Household",
     householdFallback: "Household",
     share: "Share",
     qr: "QR",
-    you: " (you)",
     switch: "Switch household",
     suggested: "See the introduction again",
     refine: "Refine your items from our bank",
@@ -268,42 +210,8 @@ const calmCopy: RoastCopy = {
     never: "Never run",
     adminsOnly: "Admins only",
   },
-  tickets: {
-    counter: "Points",
-    cardTag: (count: number) => `+${count} points`,
-    bonus: (count: number) => `+${count} points`,
-    balance: (count: number) => `${count} points`,
-    nextPrize: (missing: number, name: string) =>
-      `${missing} points to ${name}`,
-    canAfford: (name: string) => `Enough points for ${name}.`,
-    allOwned: "You have every look.",
-    cashOut: (count: number) => `+${count}`,
-    rowSwipes: (count: number) => `${count} items`,
-    rowBonus: "Extra",
-    rowBalance: "Balance",
-  },
-  prizes: {
-    row: (balance: number) => `Appearance · ${balance} points`,
-    title: "Appearance",
-    balance: (count: number) =>
-      `You have ${count} points. Every item you sort adds 10, and points unlock other looks.`,
-    wear: "Use",
-    wearing: "In use",
-    redeem: (price: number) => `Unlock · ${price} points`,
-    missing: (count: number) => `${count} points to go`,
-    free: "Free",
-    premium: "Premium",
-    redeemed: (name: string) => `${name} unlocked.`,
-    sectionTitle: "Looks",
-    progress: (have: number, price: number) => `${have} / ${price} points`,
-    sectionLine: (count: number) => `${count} points. Every item you sort adds 10.`,
-    locked: (count: number) => `Locked · ${count} points to go`,
-    needsAccount: "Locked · needs an account",
-    needsFirst: (name: string) => `Locked · unlock ${name} first`,
-    buy: (price: string) => `Buy · ${price}`,
-    storeSoon: "Buying isn't available yet.",
-    earnHint: "Sort items to earn points.",
-  },
 };
+
+export type CalmCopy = typeof calmCopy;
 
 export default calmCopy;

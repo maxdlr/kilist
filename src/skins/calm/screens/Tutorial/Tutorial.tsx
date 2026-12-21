@@ -1,22 +1,21 @@
 import T from "@/skins/calm/text";
 import Intro from "@/skins/calm/screens/Tutorial/_components/Intro";
-import { ShopArt, SortArt } from "./_components/IntroArt";
+import { SortArt } from "./_components/IntroArt";
 import { FoodType, HouseholdWithMembersType, ListType } from "@/types/model";
 import { useState } from "react";
 import useSWR from "swr";
 import { CalmLoading } from "../States";
-import { Sample, Answer, SHOP_ROWS } from "./_components/shared";
+import { Sample, Answer } from "./_components/shared";
 import ProfilePick from "./_components/ProfilePick";
 import Practice from "./_components/Practice";
-import PracticeShop from "./_components/PracticeShop";
 import Finished from "./_components/Finished";
 import Ready from "./_components/Ready";
 
 const PRACTICE_CARDS = 3;
 
-const INTRO_ART = { 1: <SortArt />, 2: <ShopArt /> };
+const INTRO_ART = { 1: <SortArt /> };
 
-type Step = "intro" | "profile" | "ready" | "practice" | "shop" | "done";
+type Step = "intro" | "profile" | "ready" | "practice" | "done";
 
 const CalmTutorial = ({
   withIntro,
@@ -56,7 +55,6 @@ const CalmTutorial = ({
       list.findIndex((other) => other.name === item.name) === index,
   );
   const samples = candidates.slice(0, PRACTICE_CARDS);
-  const spares = candidates.slice(PRACTICE_CARDS, PRACTICE_CARDS + SHOP_ROWS);
 
   const finish = (startRound: boolean) => {
     onDone(startRound);
@@ -128,21 +126,11 @@ const CalmTutorial = ({
         onSkip={() => finish(false)}
         onDone={(result) => {
           setAnswers(result);
-          go("shop");
+          go("done");
         }}
       />
     );
   }
-
-  if (step === "shop")
-    return (
-      <PracticeShop
-        answers={answers}
-        spares={spares}
-        {...nav}
-        onDone={() => go("done")}
-      />
-    );
 
   return <Finished {...nav} onStart={() => finish(true)} />;
 };

@@ -20,7 +20,6 @@ const FoodScreen = () => {
 
   const run = (method: "post" | "put" | "delete", path: string, body?: unknown, success?: string) =>
     call(method, `/foods/${food.id}${path}`, body, success);
-  const snoozed = food.snoozedUntil && new Date(food.snoozedUntil) > new Date();
   const home = food.household.name || `Household ${food.household.id}`;
 
   return (
@@ -62,7 +61,6 @@ const FoodScreen = () => {
 
       <ASection title={`Stock in ${home}`}>
         <ARow first label="Level" value={`${LEVEL_NAMES[levelIndex(food.inStockScore)]} · score ${food.inStockScore}`} />
-        <ARow label="Next time until" value={snoozed ? when(food.snoozedUntil) : "Not snoozed"} />
         <ARow
           label="Reset score"
           value="Asked again next game"
@@ -76,7 +74,6 @@ const FoodScreen = () => {
             })
           }
         />
-        <ARow label={'Clear "next time"'} tone={snoozed ? "action" : "disabled"} onPress={() => run("post", "/unsnooze", undefined, "Back on the list")} />
       </ASection>
 
       {food.scoring && (
@@ -101,13 +98,6 @@ const FoodScreen = () => {
         {food.history.length === 0 && <ARow first label="Never checked" tone="disabled" />}
         {food.history.map((entry, index) => (
           <ARow key={`${entry.at}-${index}`} first={index === 0} label={`${entry.user ?? "Someone"} · ${ANSWER[entry.answer]}`} value={when(entry.at)} />
-        ))}
-      </ASection>
-
-      <ASection title={`Usually bought next in ${home}`}>
-        {food.usuallyNext.length === 0 && <ARow first label="Not learned yet" tone="disabled" />}
-        {food.usuallyNext.map((next, index) => (
-          <ARow key={next.id} first={index === 0} label={next.name} value={`${next.times} times`} href={`/admin/foods/${next.id}`} />
         ))}
       </ASection>
 

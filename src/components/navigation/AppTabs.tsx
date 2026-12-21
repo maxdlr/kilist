@@ -1,6 +1,6 @@
 import { useSkin } from "@/providers/SkinProvider";
 import { SLIDE } from "@/services/screenSlide";
-import { SkinTabBar, useFloatingTabBar } from "@/skins/screens";
+import CalmTabBar from "@/skins/calm/screens/TabBar";
 import { Tabs } from "expo-router";
 import { useMemo } from "react";
 import { Animated, useWindowDimensions } from "react-native";
@@ -12,10 +12,9 @@ export default function AppTabs() {
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const floating = useFloatingTabBar();
   const scene = { backgroundColor: skin.colors.ground };
   const roomForTabBar = {
-    sceneStyle: [scene, floating && { paddingBottom: skin.size.tabBar + insets.bottom }],
+    sceneStyle: [scene, { paddingBottom: skin.size.tabBar + insets.bottom }],
   };
 
   const slide = useMemo(
@@ -38,7 +37,7 @@ export default function AppTabs() {
   return (
     <Tabs
       backBehavior="history"
-      tabBar={(props) => <SkinTabBar {...props} />}
+      tabBar={(props) => <CalmTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         animation: reduced ? "none" : "shift",
@@ -48,13 +47,9 @@ export default function AppTabs() {
       }}
     >
       <Tabs.Screen name="swipe" />
-      <Tabs.Screen name="shop" />
       <Tabs.Screen name="index" />
       <Tabs.Screen name="inventory" />
       <Tabs.Screen name="account" />
-      <Tabs.Screen name="looks" />
-      <Tabs.Screen name="look-preview" />
-      <Tabs.Screen name="premium" />
       <Tabs.Screen name="admin" options={roomForTabBar} />
     </Tabs>
   );

@@ -80,7 +80,7 @@ const pass = async () => {
     const { data } = await client.post<SyncResponse>(
       "/sync",
       {
-        ops: ops.map(({ attempts: _attempts, held: _held, ...op }) => op),
+        ops: ops.map(({ attempts: _attempts, ...op }) => op),
         sentAt: new Date().toISOString(),
         knownHash: getHash(),
       },
@@ -168,11 +168,9 @@ export const watchStore = () => {
     setStatus({ pending: count });
     if (count > known) requestSync();
     known = count;
-    mutate(
-      (key) => {
-        const url = (key as { url?: unknown } | null)?.url;
-        return typeof url === "string" && !url.includes("versus/") && !url.includes("admin");
-      },
-    );
+    mutate((key) => {
+      const url = (key as { url?: unknown } | null)?.url;
+      return typeof url === "string" && !url.includes("admin");
+    });
   });
 };

@@ -34,20 +34,6 @@ const fr: CalmText = {
   tabNews: (tab: string) => `${tab}, une nouveauté t'attend`,
   tabWaiting: (tab: string) => `${tab}, un tri attend`,
   intent: { left: "Il en faut", up: "Je ne sais pas", right: "J'en ai" },
-  home: {
-    allSetLine:
-      "Rien à trier, rien à acheter. Kilist te préviendra quand quelque chose risque de manquer.",
-    toCheck: (count: number) => `${foods(count)} à trier`,
-    checkLine:
-      "Environ trente secondes. Ça garde la liste juste, et chaque réponse rapporte des points pour d'autres styles.",
-    onTheList: "Sur la liste",
-    more: (count: number) => `et ${count} de plus`,
-    ready: "Ta liste est prête.",
-    goShop: "Faire les courses",
-    sortTime: "30 s",
-    sortPoints: (points: number) => `+${points} points`,
-  },
-  stock: { sure: "À acheter", maybe: "Peut-être", stocked: "En stock" },
   play: {
     question: "Il t'en reste ?",
     partnerSaid: (name: string, isInStock: boolean | null) =>
@@ -60,10 +46,10 @@ const fr: CalmText = {
     added: (count: number) =>
       `${foods(count)} ${count <= 1 ? "ajouté" : "ajoutés"} à ta liste.`,
     nothingNew: "Rien de nouveau à acheter. La liste est à jour.",
-    replay: "Rejouer la partie du jour",
+    replay: "Refaire la dernière partie",
     sorted: "Trié",
-    today: "Pour aujourd'hui.",
-    playAgainTip: "Fais une autre partie pour trier plus de produits",
+    today: "Trie-en plus quand tu veux.",
+    playAgainTip: "Chaque partie de 10 rend ta liste plus juste",
     howAria: "Comment ça marche",
   },
   shop: {
@@ -88,23 +74,10 @@ const fr: CalmText = {
     aislesConfirmDiscard: "Tout annuler",
     title: "Liste",
     toBuy: (count: number) => `${count} à acheter`,
-    inBasket: "Dans le panier",
-    nextTime: "La prochaine fois",
-    later: "Plus tard",
-    usuallyNext: "D'habitude juste après",
-    suggestions: "Suggestions",
-    suggestionsAria: "Suggérer ce qui vient d'habitude après",
     howAria: "Comment ça marche",
-    swipeLater: "Plus tard",
-    swipeBought: "Acheté",
     rowHelp: "Maintiens : renommer.",
-    tripLine: (bought: number, left: number) =>
-      `${bought} dans le panier · ${left} à prendre`,
-    sectionCount: (done: number, total: number) => `${done} / ${total}`,
-    bought: "Acheté",
-    nextTag: "plus tard",
     rowHint:
-      "Glisse à droite quand c'est dans le panier, à gauche pour la prochaine fois. Touche pour choisir. Maintiens pour renommer.",
+      "Touche pour choisir. Maintiens pour renommer.",
     select: "Choisir",
     rename: "Renommer",
     nameField: "Nom du produit",
@@ -123,16 +96,6 @@ const fr: CalmText = {
     deleteKeep: "Les garder",
     rail: "Rayons. Appuie et glisse pour aller à un rayon",
     railAisle: (name: string, left: number) => `${name}, ${left} à prendre`,
-    finishTrip: "Terminé",
-    tripDone: "Courses finies",
-    recapLine: (bought: number, later: number) =>
-      `${bought} ${bought <= 1 ? "acheté" : "achetés"}${later ? ` · ${later} pour la prochaine fois` : ""}`,
-    recapBar: (bought: number, total: number) =>
-      `${bought} sur ${total} ${bought <= 1 ? "acheté" : "achetés"}`,
-    recapLaterLine: "Ils reviennent sur ta liste dans quelques jours.",
-    recapLeft: "Pas acheté",
-    recapLeftLine: "Toujours sur ta liste pour les prochaines courses.",
-    recapOk: "OK",
   },
   inventory: {
     closeSearch: "Fermer la recherche",
@@ -247,22 +210,15 @@ const fr: CalmText = {
     summaryEnd:
       "Quelques gestes de temps en temps, et ta liste de courses est toujours à jour.",
     seeList: "Voir ma liste de courses",
-    shopLabel: "Entraînement · ta liste",
-    shopTitle: (count: number) => `${count} à acheter`,
-    shopBought: "Acheté. C'est de nouveau en stock.",
-    shopSwipeTitle: "Au magasin",
-    shopSwipeHint: "Glisse le produit à droite, dans ton panier.",
-    shopLaterTitle: "Pas aujourd'hui ?",
-    shopLaterHint: "Glisse le produit à gauche, pour la prochaine fois.",
     doneLabel: "Entraînement terminé",
     doneTitle: "C'est tout ce qu'il y a à savoir.",
     doneSteps: [
       "Chaque jour, trie 10 produits.",
       "Ce qui manque arrive sur ta liste.",
-      "Au magasin, \nglisse tes produits dans ton panier.",
+      "Tu en as racheté ? Dis-le dans le jeu,\nil quitte ta liste.",
     ],
     doneNote:
-      "C'était un entraînement, rien n'a été enregistré.\nTa première vraie partie rapporte des points.",
+      "C'était un entraînement, rien n'a été enregistré.",
     start: "Commencer ma première partie",
   },
   settings: {

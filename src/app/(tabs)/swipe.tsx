@@ -1,10 +1,10 @@
 import { SwipeFoodsProvider } from "@/providers/SwipeFoodsProvider";
-import { SkinScreen } from "@/skins/screens";
+import Play from "@/skins/calm/screens/Play";
 
 const SwipeScreen = () => {
   return (
     <SwipeFoodsProvider>
-      <SkinScreen slot="Play" />
+      <Play />
     </SwipeFoodsProvider>
   );
 };

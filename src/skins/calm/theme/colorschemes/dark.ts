@@ -53,7 +53,6 @@ export const elements: CalmElements = {
   negative: base[5],
   danger: colors.coral,
   success: colors.sage500,
-  premium: colors.gold,
   pendingDot: foods[30],
   barMaybe: foods[50],
   levels: {
@@ -81,7 +80,6 @@ export const elements: CalmElements = {
       },
     },
   },
-  introDemo: { rowBorder: base[40] },
   tutorialCaption: {
     fill: base[60],
     border: base[60],
@@ -90,42 +88,21 @@ export const elements: CalmElements = {
     hint: { left: base[5], up: base[20], right: colors.sage300 },
   },
   shopList: {
-    header: {
-      idle: { fill: base[70], title: base[5], subtitle: base[20] },
-      running: {
-        fill: base[5],
-        title: base[80],
-        subtitle: base[40],
-        toggleLabel: base[40],
-      },
-    },
+    header: { fill: base[70], title: base[5], subtitle: base[20] },
     aisle: {
       title: {
         idle: base[40],
         focused: base[20],
         targeted: base[5],
-        next: base[20],
       },
-      corner: { idle: base[40], focused: base[30], started: colors.sage300 },
+      corner: { idle: base[40], focused: base[30] },
       track: { idle: base[40], focused: base[30] },
-      progress: colors.sage300,
-      nextBar: base[5],
       dimmedOpacity: 0.2,
     },
     row: {
       fill: base[70],
       selected: base[60],
       divider: base[60],
-      swipe: {
-        idle: { fill: base[60], ink: base[20] },
-        buy: { fill: colors.sage300, ink: base[90] },
-        later: { fill: base[20], ink: base[80] },
-      },
-      done: { opacity: 0.45, tagLine: base[40], tagInk: base[20] },
-    },
-    next: {
-      idle: { fill: base[70], line: base[70] },
-      running: { fill: base[70], line: base[70] },
     },
     rail: {
       pip: base[40],
@@ -150,14 +127,6 @@ export const elements: CalmElements = {
     body: base[20],
     icon: colors.sage300,
     close: base[30],
-  },
-  sortCard: {
-    fill: base[5],
-    border: base[30],
-    title: base[100],
-    facts: base[70],
-    icon: base[100],
-    arrow: base[100],
   },
   bottomPanel: {
     border: {

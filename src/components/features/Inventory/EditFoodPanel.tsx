@@ -1,3 +1,4 @@
+import { isNeededFoodsKey } from "@/hooks/screens/useShopList";
 import useInventory, { InventoryProvider } from "@/providers/InventoryProvider";
 import { useSkin } from "@/providers/SkinProvider";
 import { caseFor } from "@/skins";
@@ -22,11 +23,7 @@ const EditFoodForm = ({ food, onClose }: Props) => {
   const skin = useSkin();
   const { editFood } = useInventory();
   const { mutate } = useSWRConfig();
-  const refreshPreview = () =>
-    mutate((key) => {
-      const url = typeof key === "object" && key !== null ? (key as { url?: string }).url : undefined;
-      return typeof url === "string" && url.startsWith("shop-list/");
-    });
+  const refreshPreview = () => mutate(isNeededFoodsKey);
 
   return (
     <FoodFormModal

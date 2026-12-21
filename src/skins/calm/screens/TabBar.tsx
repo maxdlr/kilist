@@ -13,8 +13,6 @@ import { StyleSheet, View } from "react-native";
 import {
   CartIcon,
   CartSolidIcon,
-  HomeIcon,
-  HomeSolidIcon,
   type Icon,
   ListIcon,
   ListSolidIcon,
@@ -43,9 +41,8 @@ const TINT = {
 
 
 const ICONS: Record<string, { idle: Icon; selected: Icon }> = {
-  index: { idle: HomeIcon, selected: HomeSolidIcon },
+  index: { idle: CartIcon, selected: CartSolidIcon },
   swipe: { idle: PlayIcon, selected: PlaySolidIcon },
-  shop: { idle: CartIcon, selected: CartSolidIcon },
   inventory: { idle: ListIcon, selected: ListSolidIcon },
   account: { idle: SettingsIcon, selected: SettingsSolidIcon },
   admin: { idle: WrenchIcon, selected: WrenchSolidIcon },

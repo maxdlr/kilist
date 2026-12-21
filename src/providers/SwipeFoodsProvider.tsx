@@ -20,12 +20,6 @@ export type SwipeGameType = {
   playedToday: boolean;
 };
 
-export type SwipeReward = {
-  earned: number;
-  bonus: number;
-  balance: number | null;
-};
-
 export type SwipeRoundRecap = {
   day: string;
   added: FoodType[];
@@ -40,8 +34,6 @@ export type SwipeFoodsContextType = {
   isGameLoading: boolean;
   mutateGame: () => void;
   foods?: FoodType[];
-  swipes?: FoodType[];
-  foodsCount: number;
   swipe: (foodId: number) => void;
   unswipe: (food: FoodType) => void;
   isLoading: boolean;
@@ -50,8 +42,8 @@ export type SwipeFoodsContextType = {
     foodId: number;
     isInStock: boolean | null;
     replay?: boolean;
-  }) => Promise<SwipeReward | null>;
-  loadDeck: (mode: "replay" | "again") => Promise<number>;
+  }) => Promise<boolean>;
+  loadDeck: (mode: "replay" | "more") => Promise<number>;
   rememberDeck: (ids: number[]) => void;
   completeSession: () => Promise<void>;
   freezeDeck: (frozen: boolean) => void;
@@ -64,13 +56,11 @@ const SwipeFoodsContext = createContext<SwipeFoodsContextType>({
   isGameLoading: false,
   mutateGame: () => {},
   foods: undefined,
-  swipes: undefined,
-  foodsCount: 0,
   swipe: () => {},
   unswipe: () => {},
   isLoading: false,
   mutateFoods: () => {},
-  update: async () => null,
+  update: async () => false,
   loadDeck: async () => 0,
   rememberDeck: () => {},
   completeSession: async () => {},
@@ -143,11 +133,11 @@ export const SwipeFoodsProvider = ({ children }: { children: ReactNode }) => {
     lastDeck.current = ids;
   }, []);
 
-  const loadDeck = async (mode: "replay" | "again") => {
+  const loadDeck = async (mode: "replay" | "more") => {
     try {
-      const params = mode === "replay" ? { replay: 1, ids: lastDeck.current.join(",") } : { again: 1 };
+      const params = mode === "replay" ? { replay: 1, ids: lastDeck.current.join(",") } : {};
       const { data: deck } = await axios.get<FoodType[]>("foods/swipe/browse", { params });
-      if (mode === "again") lastDeck.current = (deck ?? []).map((food) => food.id);
+      if (mode === "more") lastDeck.current = (deck ?? []).map((food) => food.id);
       swipedIds.current.clear();
       deckFrozen.current = true;
       setFoods(deck ?? []);
@@ -163,15 +153,12 @@ export const SwipeFoodsProvider = ({ children }: { children: ReactNode }) => {
     replay?: boolean;
   }) => {
     try {
-      const res = await axios.put<SwipeReward>(
-        `foods/swipe/edit/${payload.foodId}`,
-        payload,
-      );
+      await axios.put(`foods/swipe/edit/${payload.foodId}`, payload);
       report("play", null);
-      return res.data ?? null;
+      return true;
     } catch (err) {
       report("play", { tone: "error", title: common.feedback.answerLost, body: problemOf(err).message });
-      return null;
+      return false;
     } finally {
       swipedIds.current.delete(payload.foodId);
     }
@@ -198,10 +185,6 @@ export const SwipeFoodsProvider = ({ children }: { children: ReactNode }) => {
     setFoods((prevFoods) => [food, ...(prevFoods ?? []).filter((entry) => entry.id !== food.id)]);
   };
 
-  const foodsCount = useMemo(() => data?.length || 0, [data]);
-
-  const swipes = useMemo(() => foods?.slice(0, 3), [foods]);
-
   return (
     <SwipeFoodsContext.Provider
       value={{
@@ -211,8 +194,6 @@ export const SwipeFoodsProvider = ({ children }: { children: ReactNode }) => {
         isGameLoading,
         mutateGame,
         foods,
-        swipes,
-        foodsCount,
         swipe,
         unswipe,
         isLoading,

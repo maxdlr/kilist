@@ -12,11 +12,8 @@ const KEEP_DAYS = 31;
 export type StatCounter =
   | "rounds"
   | "cards"
-  | "runs"
-  | "suggestionsTaken"
   | "errors"
   | "gatesHousehold"
-  | "gatesVersus"
   | "signups"
   | "signupsAfterGate";
 
@@ -24,7 +21,6 @@ type DayStats = Partial<Record<StatCounter, number>> & {
   day: string;
   foods?: number;
   guest?: boolean;
-  skin?: string;
   appVersion?: string;
   platform?: string;
 };
@@ -64,7 +60,6 @@ const snapshotFields = () => {
     guest: guest || !state,
     ...(state && {
       foods: state.foods.filter((food) => food.lists.length > 0).length,
-      skin: state.user.skin ?? "",
     }),
   };
 };
@@ -97,8 +92,8 @@ export const countStat = (counter: StatCounter, amount = 1) =>
 
 export const markActive = () => touch(() => undefined);
 
-export const countGate = (feature: "household" | "versus" | "specialLists") => {
-  countStat(feature === "versus" ? "gatesVersus" : "gatesHousehold");
+export const countGate = () => {
+  countStat("gatesHousehold");
   saveValue(KEY_GATE_AT, Date.now());
 };
 

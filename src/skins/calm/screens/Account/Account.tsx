@@ -86,8 +86,7 @@ const CalmAccount = () => {
             <Row label={copy.suggested} onPress={account.replayOnboarding} />
             <Row label={copy.refine} onPress={account.refineFoods} />
             <Row label={common.language} detail={account.languageName} onPress={account.openLanguage} />
-            <Row label={account.looksLabel} onPress={account.openLooks} />
-            {account.hasThemes && <Row label={common.theme} detail={account.themeName} onPress={account.openTheme} />}
+            <Row label={common.theme} detail={account.themeName} onPress={account.openTheme} />
             <Row label={common.notifications.menu} onPress={account.openNotifications} />
             {account.needsEmailCode && <Row label={common.emailCode.menu} onPress={account.openEmailCode} />}
             <Row label={copy.credits} onPress={account.openCredits} />

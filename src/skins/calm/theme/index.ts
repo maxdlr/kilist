@@ -29,15 +29,6 @@ export type NewsCardLook = {
   close: string;
 };
 
-export type SortCardLook = {
-  fill: string;
-  border: string;
-  title: string;
-  facts: string;
-  icon: string;
-  arrow: string;
-};
-
 export type GameHeaderLook = {
   icon: string;
   iconActive: string;
@@ -56,31 +47,17 @@ export type TutorialCaptionLook = {
   hint: { left: string; up: string; right: string };
 };
 
-export type IntroDemoLook = { rowBorder: string };
 
-export type ShopSwipeLook = { fill: string; ink: string };
 
 export type ShopListLook = {
-  header: {
-    idle: { fill: string; title: string; subtitle: string };
-    running: { fill: string; title: string; subtitle: string; toggleLabel: string };
-  };
+  header: { fill: string; title: string; subtitle: string };
   aisle: {
-    title: { idle: string; focused: string; targeted: string; next: string };
-    corner: { idle: string; focused: string; started: string };
+    title: { idle: string; focused: string; targeted: string };
+    corner: { idle: string; focused: string };
     track: { idle: string; focused: string };
-    progress: string;
-    nextBar: string;
     dimmedOpacity: number;
   };
-  row: {
-    fill: string;
-    selected: string;
-    divider: string;
-    swipe: { idle: ShopSwipeLook; buy: ShopSwipeLook; later: ShopSwipeLook };
-    done: { opacity: number; tagLine: string; tagInk: string };
-  };
-  next: { idle: { fill: string; line: string }; running: { fill: string; line: string } };
+  row: { fill: string; selected: string; divider: string };
   rail: {
     pip: string;
     pipOn: string;
@@ -107,7 +84,6 @@ type CalmBase = {
   negative: string;
   danger: string;
   success: string;
-  premium: string;
   pendingDot: string;
   barMaybe: string;
   levels: Record<LevelNumber, string>;
@@ -118,9 +94,7 @@ type CalmBase = {
   gameHeader: GameHeaderLook;
   shopList: ShopListLook;
   tutorialCaption: TutorialCaptionLook;
-  introDemo: IntroDemoLook;
   newsCard: NewsCardLook;
-  sortCard: SortCardLook;
   feedback?: FeedbackOverride;
 };
 
@@ -170,7 +144,6 @@ const paintOf = (e: CalmElements, em = onPanel(e)): SkinPaint => ({
     alert: e.fill,
     onAlert: e.onFill,
     success: e.success,
-    premium: e.premium,
     levels: e.levels,
     onLevel: e.onLevel,
     sheets: [

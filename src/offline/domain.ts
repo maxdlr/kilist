@@ -2,7 +2,7 @@ import type { FoodBankItemType } from "@/types/model";
 import { foodKey, namesOf, normalizeName } from "./foodNames";
 import { rules, type Rules } from "./rules";
 import { buyGapDays, cycleOf, packSize, scoreFood, type CycleFood } from "./scoring";
-import type { HistoryEntry, LocalFood, LocalShopList, LocalState, RaceAnswer, Reward } from "./types";
+import type { HistoryEntry, LocalFood, LocalState } from "./types";
 
 export { normalizeName, buyGapDays, packSize };
 
@@ -18,16 +18,17 @@ export const toLocalDay = (date: Date | string, tzOffset: number) =>
 
 export const calculateScore = (histories: HistoryEntry[], food: CycleFood = {}) => scoreFood(food, histories);
 
-export const addHistory = (food: LocalFood, entry: HistoryEntry, replace = false) => {
+export const addHistory = (food: LocalFood, entry: HistoryEntry) => {
   if (time(food.lastBoughtAt) > time(entry.at)) return;
-  const since = time(entry.at) - rules().swipe.restHours * HOUR_MS;
-  const kept = replace
-    ? food.histories.filter((past) => time(past.at) < since || time(past.at) > time(entry.at))
-    : food.histories;
-  food.histories = [...kept, entry]
+  food.histories = [...food.histories, entry]
     .sort((a, b) => time(a.at) - time(b.at))
     .slice(-rules().swipe.historyLimit);
   food.inStockScore = calculateScore(food.histories, food);
+};
+
+export const dropReplayed = (food: LocalFood, at: string) => {
+  const since = time(at) - rules().swipe.restHours * HOUR_MS;
+  food.histories = food.histories.filter((past) => time(past.at) < since || time(past.at) > time(at));
 };
 
 export type ScannedProduct = { barcode?: string; icon?: string; quantity?: string; aisle?: string };
@@ -48,6 +49,20 @@ export const addBoughtDate = (dates: string[] | undefined, at: string) => {
     kept.push(date);
   }
   return kept.slice(-rhythm.keep).map((date) => new Date(date).toISOString());
+};
+
+/** Mirrors the server's recordRestock: "in stock" right after "out of stock" counts as bought at that answer. */
+export const recordRestock = (food: LocalFood, at: string) => {
+  const atMs = time(at);
+  const previous = food.histories
+    .filter((entry) => entry.isInStock !== null && time(entry.at) < atMs)
+    .reduce<HistoryEntry | undefined>((latest, entry) => (!latest || time(entry.at) >= time(latest.at) ? entry : latest), undefined);
+  if (previous?.isInStock !== false) return false;
+  food.histories = food.histories.filter((entry) => time(entry.at) > atMs);
+  if (time(food.lastBoughtAt) < atMs) food.lastBoughtAt = at;
+  food.boughtDates = addBoughtDate(food.boughtDates, at);
+  food.inStockScore = calculateScore(food.histories, food);
+  return true;
 };
 
 export const waitDaysFor = (food: Pick<LocalFood, "quantity" | "boughtDates" | "frequencyDays">) => {
@@ -87,20 +102,10 @@ export const attachProduct = (food: LocalFood, product?: ScannedProduct | null) 
 const lastActivity = (food: LocalFood) =>
   Math.max(time(food.lastBoughtAt), ...food.histories.map((entry) => time(entry.at)));
 
-const payWindowMs = () => rules().tickets.payWindowHours * HOUR_MS;
-
-export const isFirstGame = (state: Pick<LocalState, "swipedBefore" | "recentSwipes">, now: number) =>
-  !state.swipedBefore && !state.recentSwipes.some((entry) => time(entry.at) < now - payWindowMs());
-
-export const deckSizeFor = (state: Pick<LocalState, "swipedBefore" | "recentSwipes">, now: number) => {
-  const { deckSize, firstDeckSize: first } = rules().swipe;
-  return isFirstGame(state, now) && state.recentSwipes.length === 0 ? (first ?? deckSize) : deckSize;
-};
-
 export const swipeDeck = (
   foods: LocalFood[],
   now: number,
-  { size = rules().swipe.deckSize, again = false }: { size?: number; again?: boolean } = {},
+  size = rules().swipe.deckSize,
 ) => {
   const { eligibleBelow, restHours } = rules().swipe;
   const eligible = foods.filter(
@@ -114,11 +119,9 @@ export const swipeDeck = (
   const stale = eligible
     .filter((food) => food.inStockScore >= eligibleBelow && isStale(food))
     .sort((a, b) => lastActivity(a) - lastActivity(b));
-  const rest = again
-    ? eligible
-        .filter((food) => food.inStockScore >= eligibleBelow && !isStale(food))
-        .sort((a, b) => lastActivity(a) - lastActivity(b))
-    : [];
+  const rest = eligible
+    .filter((food) => food.inStockScore >= eligibleBelow && !isStale(food))
+    .sort((a, b) => lastActivity(a) - lastActivity(b));
   return [...low, ...stale, ...rest].slice(0, size);
 };
 
@@ -138,61 +141,8 @@ export const replayDeck = (foods: LocalFood[], now: number, ids: number[] = []) 
     .reverse();
 };
 
-export const shopCandidates = (foods: LocalFood[], now: number) => {
-  const buyBelow = rules().shop.buyBelow ?? 1;
-  return foods.filter(
-    (food) =>
-      food.lists.length > 0 &&
-      food.inStockScore < buyBelow &&
-      time(food.snoozedUntil) < now,
-  );
-};
-
-export const joinOpenRun = (state: LocalState, food: LocalFood, now: number) => {
-  const run = state.openShopList;
-  if (!run || run.startFoodIds.includes(food.id)) return;
-  if (shopCandidates([food], now).length > 0) run.startFoodIds.push(food.id);
-};
-
-export const remainingShopFoods = (foods: LocalFood[], list: LocalShopList, now: number) => {
-  const byId = new Map(foods.map((food) => [food.id, food]));
-  return list.startFoodIds
-    .filter((id) => !list.boughtFoodIds.includes(id))
-    .map((id) => byId.get(id))
-    .filter(
-      (food): food is LocalFood =>
-        food !== undefined && food.lists.length > 0 && time(food.snoozedUntil) < now,
-    );
-};
-
-export const isShopListDone = (list: LocalShopList, foods: LocalFood[]) => {
-  const listed = new Set(foods.filter((food) => food.lists.length > 0).map((food) => food.id));
-  return list.startFoodIds
-    .filter((id) => listed.has(id) || list.boughtFoodIds.includes(id))
-    .every((id) => list.boughtFoodIds.includes(id));
-};
-
-export const nextFoods = (state: LocalState, foodId: number, list: LocalShopList | null, now: number) => {
-  const byId = new Map(state.foods.map((food) => [food.id, food]));
-  const { suggestBelow } = rules().shop;
-
-  const canSuggest = (next: LocalFood) => {
-    if (next.id === foodId || list?.boughtFoodIds.includes(next.id)) return false;
-    if (time(next.snoozedUntil) >= now) return false;
-    if (!list) return next.inStockScore !== 1;
-    if (next.lists.length === 0) return false;
-    return list.startFoodIds.includes(next.id) ? next.inStockScore !== 1 : next.inStockScore < suggestBelow;
-  };
-
-  return state.frequencies
-    .filter((row) => {
-      const next = byId.get(row.nextFoodId);
-      return row.foodId === foodId && next !== undefined && canSuggest(next);
-    })
-    .sort((a, b) => b.count - a.count || a.nextFoodId - b.nextFoodId)
-    .slice(0, 1)
-    .map((row) => row.nextFoodId);
-};
+export const neededFoods = (foods: LocalFood[]) =>
+  foods.filter((food) => food.lists.length > 0 && food.inStockScore < rules().shop.buyBelow);
 
 export const classifyScores = (foods: LocalFood[]) => {
   const summary: Record<number, number> = { 0: 0, 0.25: 0, 0.5: 0, 0.75: 0, 1: 0 };
@@ -213,37 +163,6 @@ export const swipeGame = (playedAt: string[], tzOffset: number, now: number) => 
   return { level: playedToday ? days.size : days.size + 1, playedToday };
 };
 
-export const swipePay = (paidBefore: number, firstGame: boolean) => {
-  const { deckSize, firstDeckSize: firstSize } = rules().swipe;
-  const { perSwipe, speedBonus } = rules().tickets;
-  const first = firstGame ? (firstSize ?? deckSize) : deckSize;
-  const game = paidBefore < first ? 0 : 1 + Math.floor((paidBefore - first) / deckSize);
-  const factor = 2 ** game;
-  return { perSwipe: Math.floor(perSwipe / factor), speedBonus: Math.floor(speedBonus / factor) };
-};
-
-export const awardSwipe = (state: LocalState, foodId: number, at: string): Reward => {
-  const atMs = time(at);
-  const balance = state.prizes.balance;
-  const { speedWindowMs } = rules().tickets;
-  const window = state.recentSwipes
-    .filter((entry) => Math.abs(time(entry.at) - atMs) <= payWindowMs())
-    .sort((a, b) => time(b.at) - time(a.at));
-  const pay = swipePay(window.length, isFirstGame(state, atMs));
-
-  if (window.some((entry) => entry.foodId === foodId) || pay.perSwipe === 0) {
-    return { earned: 0, bonus: 0, balance };
-  }
-
-  const previous = window.find((entry) => time(entry.at) <= atMs);
-  const bonus = previous && atMs - time(previous.at) < speedWindowMs ? pay.speedBonus : 0;
-  const earned = pay.perSwipe + bonus;
-
-  state.recentSwipes.push({ foodId, at });
-  state.prizes.balance = balance + earned;
-  return { earned, bonus, balance: state.prizes.balance };
-};
-
 export const LEVEL_STEPS = 4;
 
 export const setLevel = (food: LocalFood, level: number, at: string) => {
@@ -255,17 +174,6 @@ export const setLevel = (food: LocalFood, level: number, at: string) => {
     .sort((a, b) => time(a.at) - time(b.at))
     .slice(-rules().swipe.historyLimit);
   food.inStockScore = calculateScore(food.histories, food);
-};
-
-export const verdictOf = (answers: RaceAnswer[]) => {
-  const out = answers.filter((answer) => answer === "out").length;
-  const inStock = answers.filter((answer) => answer === "in").length;
-  if (out + inStock === 0) return null;
-  return {
-    result: out > inStock ? "needed" : inStock > out ? "stocked" : "tied",
-    out,
-    in: inStock,
-  };
 };
 
 export const suggestionKey = (name: string) => normalizeName(name).slice(0, 255);

@@ -1,11 +1,10 @@
 import ActionPanel from "@/components/elements/ActionPanel";
 import { FeedbackSlot } from "@/components/elements/Feedback";
+import SyncNote from "@/components/elements/SyncNote";
+import AddFoodPanel from "@/components/features/Inventory/AddFoodPanel";
 import EditFoodPanel from "@/components/features/Inventory/EditFoodPanel";
-import ShopPanels from "@/components/features/Shop/ShopPanels";
-import { PlusIcon, UndoIcon } from "@/components/icons";
 import useAisleManager from "@/hooks/screens/useAisleManager";
-import { OTHER_AISLE, type RunSection } from "@/hooks/screens/useRunAisles";
-import type { ShopRun } from "@/hooks/screens/useShopRun";
+import { OTHER_AISLE, type ShopList, type ShopSection, shopSections } from "@/hooks/screens/useShopList";
 import useStatusBarStyle from "@/hooks/useStatusBarStyle";
 import common from "@/i18n/common";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
@@ -26,12 +25,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import T from "@/skins/calm/text";
 import { calmColors, useCalmColors } from "@/skins/calm/theme/useCalmColors";
-import { CButton, CSwitch, CText, HelpTip, Screen, screenTop } from "@/skins/calm/components";
+import { CButton, CText, HelpTip, Screen, screenTop } from "@/skins/calm/components";
+import { CalmMessage } from "../../States";
 import useShopView from "../useShopView";
 import AisleGroup from "./AisleGroup";
 import AisleManager from "./AisleManager";
 import AisleRail, { type RailStop } from "./AisleRail";
-import { ShopRow, SunkRow } from "./ShopRow";
+import NewsCard from "./NewsCard";
+import { ShopRow } from "./ShopRow";
+import { useShortcuts } from "./shortcuts";
 
 const TINT = {
   transitionDuration: AnimationService.config.duration,
@@ -41,14 +43,13 @@ const TINT = {
 
 type Place = { y: number; height: number };
 
-const leftIn = (section: RunSection) => section.total - section.done.length;
-
-const ShopListView = ({ run }: { run: ShopRun }) => {
+const ShopListView = ({ list }: { list: ShopList }) => {
   const skin = useSkin();
   const C = useCalmColors();
   const styles = useSkinStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const view = useShopView(run);
+  const view = useShopView(list);
+  const shortcuts = useShortcuts({ onAdd: list.openAdd });
   const [focus, setFocus] = useState<string | null>(null);
   const [gliding, setGliding] = useState<string | null>(null);
   const [touches, setTouches] = useState(0);
@@ -59,7 +60,7 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
   const port = useRef({ offset: 0, height: 0, content: 0 });
   const pinned = useRef(true);
   const aisles = useAisleManager({
-    foods: run.preview,
+    foods: list.foods,
     text: {
       confirmTitle: T.shop.aislesConfirmTitle,
       confirmLine: T.shop.aislesConfirmLine,
@@ -67,23 +68,19 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
       confirmSave: T.shop.aislesConfirmSave,
       confirmDiscard: T.shop.aislesConfirmDiscard,
     },
-    onSaved: run.refreshPreview,
+    onSaved: list.refresh,
   });
 
-  const running = view.running;
-  const tone = "ground";
-  const head = C.shopList.header.idle;
-  const selecting = run.selected.length > 0;
+  const head = C.shopList.header;
+  const selecting = list.selected.length > 0;
   useStatusBarStyle(skin.statusBarOnGround);
 
-  const sections = view.sections;
-  const withOpen = sections.filter((section) => leftIn(section) > 0);
-  const focusId =
-    focus && withOpen.some((section) => section.id === focus) ? focus : (withOpen[0]?.id ?? null);
-  const stops: RailStop[] = withOpen.map((section) => ({
+  const sections = shopSections(list.foods, T.shop.otherAisle);
+  const focusId = focus && sections.some((section) => section.id === focus) ? focus : (sections[0]?.id ?? null);
+  const stops: RailStop[] = sections.map((section) => ({
     id: section.id,
     label: section.label,
-    left: leftIn(section),
+    left: section.foods.length,
   }));
 
   const reveal = useEffectEvent(() => {
@@ -154,13 +151,12 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
   };
 
   const rowOf = (food: FoodType) => {
-    const failure = run.rowError(food.id);
     const renaming = view.renaming?.id === food.id;
     return (
       <ShopRow
         key={food.id}
         food={food}
-        selected={run.selected.includes(food.id)}
+        selected={list.selected.includes(food.id)}
         selecting={selecting}
         rename={
           renaming
@@ -173,30 +169,24 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
               }
             : null
         }
-        error={failure?.message}
-        onRetry={failure?.retry}
-        onBuy={() => view.swipe(food, "buy")}
-        onLater={() => view.swipe(food, "snooze")}
-        onSelect={() => run.toggleSelect(food)}
+        onSelect={() => list.toggleSelect(food)}
         onHold={() => view.startRename(food)}
         onDetails={() => view.openDetails(food)}
       />
     );
   };
 
-  const group = (section: RunSection) => (
+  const group = (section: ShopSection) => (
     <AisleGroup
       key={section.id}
       label={section.label}
-      count={running ? T.shop.sectionCount(section.done.length, section.total) : String(leftIn(section))}
-      progress={section.total > 0 ? section.done.length / section.total : 0}
+      count={String(section.foods.length)}
       focused={section.id === focusId}
-      started={section.done.length > 0}
       targeted={section.id === gliding}
       dimmed={gliding !== null && section.id !== gliding}
       onLayout={measure(section.id)}
       action={
-        section.id === OTHER_AISLE && !running && aisles.canManage && !selecting ? (
+        section.id === OTHER_AISLE && aisles.canManage && !selecting ? (
           <CButton
             small
             variant="text"
@@ -207,99 +197,81 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
         ) : undefined
       }
     >
-      {section.done.map((food) => (
-        <SunkRow key={food.id} food={food} action={view.actionOf(food.id)} />
-      ))}
-      {[...section.open].reverse().map(rowOf)}
+      {[...section.foods].reverse().map(rowOf)}
     </AisleGroup>
   );
 
   const dock = selecting ? (
     <>
       <CText size={skin.type.label} weight="semibold" color={C.text} accessibilityLiveRegion="polite">
-        {common.shop.selected(run.selected.length)}
+        {common.shop.selected(list.selected.length)}
       </CText>
-      <CButton tone={tone} variant="secondary" label={T.shop.later} onPress={run.buyLater} />
-      <CButton tone={tone} variant="danger" label={T.shop.deleteSelected} onPress={view.askDelete} />
-    </>
-  ) : running ? (
-    <>
-      {run.canUndo && (
-        <CButton
-          tone={tone}
-          variant="secondary"
-          accessibilityLabel={common.shop.undo}
-          onPress={view.undo}
-          icon={(color) => <UndoIcon size={skin.size.icon.action} color={color} strokeWidth={1.8} />}
-        />
-      )}
-      <CButton
-        tone={tone}
-        variant="secondary"
-        accessibilityLabel={common.shop.add}
-        onPress={run.openAdd}
-        icon={(color) => <PlusIcon size={skin.size.icon.action} color={color} strokeWidth={1.8} />}
-      />
-      <CButton tone={tone} label={T.shop.finishTrip} onPress={run.finish} />
+      <CButton variant="danger" label={T.shop.deleteSelected} onPress={view.askDelete} />
     </>
   ) : (
-    <CButton
-      variant="secondary"
-      label={common.shop.add}
-      onPress={run.openAdd}
-      icon={(color) => <PlusIcon size={skin.size.icon.action} color={color} strokeWidth={1.8} />}
-    />
+    shortcuts.map((item) => (
+      <CButton
+        key={item.label}
+        variant="secondary"
+        accessibilityLabel={item.label}
+        onPress={item.open}
+        icon={item.icon}
+      />
+    ))
   );
+
+  const panels = (
+    <>
+      <AisleManager manager={aisles} />
+      <EditFoodPanel food={view.details} onClose={view.closeDetails} />
+      <AddFoodPanel visible={list.adding} onClose={list.closeAdd} />
+      <ActionPanel
+        request={
+          view.confirmDelete
+            ? {
+                title: T.shop.deleteTitle(list.selected.length),
+                message: T.shop.deleteLine(list.selected.length),
+                cancelLabel: T.shop.deleteKeep,
+                actions: [{ label: T.shop.deleteSelected, onPress: list.removeSelected, destructive: true }],
+              }
+            : null
+        }
+        onClose={view.closeDelete}
+      />
+    </>
+  );
+
+  if (list.foods.length === 0) {
+    return (
+      <View style={styles.flex}>
+        <CalmMessage title={skin.copy.shop.emptyTitle} line={skin.copy.shop.emptyLine} dock={dock} onRefresh={list.refresh}>
+          <SyncNote collapse={skin.spacing.small} />
+          <FeedbackSlot place="list" />
+        </CalmMessage>
+        {panels}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.flex} onTouchStart={() => setTouches((count) => count + 1)}>
-      <Screen padded={false} flushTop dock={dock} dockTone={tone} dockMode={selecting ? "select" : tone}>
+      <Screen padded={false} flushTop dock={dock} dockMode={selecting ? "select" : "ground"}>
         <View style={styles.flex}>
           <View style={[styles.head, { paddingTop: screenTop(skin, insets.top) }, TINT]}>
-            <View style={running ? styles.flex : styles.titles}>
-              <CText
-                weight="semibold"
-                size={skin.type.headline}
-                color={head.title}
-                accessibilityRole="header"
-              >
+            <View style={styles.titles}>
+              <CText weight="semibold" size={skin.type.headline} color={head.title} accessibilityRole="header">
                 {T.shop.title}
               </CText>
-              <View style={styles.subline}>
-                <CText
-                  size={skin.type.label}
-                  color={head.subtitle}
-                  accessibilityLiveRegion="polite"
-                  numberOfLines={1}
-                  style={running && styles.flex}
-                >
-                  {view.subtitle}
-                </CText>
-                {running && (
-                  <View style={styles.toggle}>
-                    <CText size={skin.type.caption} color={head.subtitle} importantForAccessibility="no">
-                      {T.shop.suggestions}
-                    </CText>
-                    <CSwitch
-                      value={view.suggesting}
-                      onChange={view.setSuggesting}
-                      label={T.shop.suggestionsAria}
-                    />
-                  </View>
-                )}
-              </View>
+              <CText size={skin.type.label} color={head.subtitle} accessibilityLiveRegion="polite" numberOfLines={1}>
+                {T.shop.toBuy(list.foods.length)}
+              </CText>
             </View>
-            {!running && (
-              <View style={styles.help}>
-                <HelpTip
-                  text={T.shop.rowHelp}
-                  swipe={{ left: T.shop.swipeLater, right: T.shop.swipeBought }}
-                  accessibilityLabel={T.shop.howAria}
-                  activity={touches}
-                />
-              </View>
-            )}
+            <View style={styles.help}>
+              <HelpTip text={T.shop.rowHelp} accessibilityLabel={T.shop.howAria} activity={touches} />
+            </View>
           </View>
+          <SyncNote collapse={skin.spacing.small} />
+          <NewsCard />
           <View ref={stageRef} style={styles.stage}>
             <ScrollView
               ref={listRef}
@@ -318,10 +290,10 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
                 stickToEnd();
                 requestAnimationFrame(readFocus);
               }}
-              refreshControl={<RefreshControl refreshing={false} onRefresh={run.refreshEmpty} tintColor={C.textSoft} />}
+              refreshControl={<RefreshControl refreshing={false} onRefresh={list.refresh} tintColor={C.textSoft} />}
             >
               <FeedbackSlot place="list" />
-              {sections.filter((section) => section.open.length > 0).reverse().map(group)}
+              {[...sections].reverse().map(group)}
             </ScrollView>
             <AisleRail
               stops={stops}
@@ -336,39 +308,9 @@ const ShopListView = ({ run }: { run: ShopRun }) => {
               }}
             />
           </View>
-          {view.suggestion && (
-            <View style={[styles.pinned, TINT]}>
-              <AisleGroup
-                kind="next"
-                label={T.shop.usuallyNext}
-                count={view.suggestionLabel ?? ""}
-                progress={0}
-                focused
-                started={false}
-                targeted={false}
-              >
-                <View style={styles.nextRow}>{rowOf(view.suggestion)}</View>
-              </AisleGroup>
-            </View>
-          )}
         </View>
       </Screen>
-      <ShopPanels run={run} />
-      <AisleManager manager={aisles} />
-      <EditFoodPanel food={view.details} onClose={view.closeDetails} />
-      <ActionPanel
-        request={
-          view.confirmDelete
-            ? {
-                title: T.shop.deleteTitle(run.selected.length),
-                message: T.shop.deleteLine(run.selected.length),
-                cancelLabel: T.shop.deleteKeep,
-                actions: [{ label: T.shop.deleteSelected, onPress: run.removeSelected, destructive: true }],
-              }
-            : null
-        }
-        onClose={view.closeDelete}
-      />
+      {panels}
     </View>
   );
 };
@@ -378,15 +320,13 @@ const createStyles = (s: Skin, L = calmColors(s).shopList) =>
     flex: { flex: 1, minWidth: 0 },
     head: {
       alignItems: "center",
-      backgroundColor: L.header.idle.fill,
+      backgroundColor: L.header.fill,
       flexDirection: "row",
       gap: s.spacing.stack,
       paddingBottom: s.spacing.stack,
       paddingHorizontal: s.spacing.gutter,
     },
     titles: { flexShrink: 0 },
-    subline: { alignItems: "center", flexDirection: "row", gap: s.spacing.inline },
-    toggle: { alignItems: "center", flexDirection: "row", gap: s.spacing.small },
     help: { alignItems: "center", flex: 1, flexDirection: "row", justifyContent: "flex-end", minWidth: 0 },
     stage: { flex: 1, minHeight: 0 },
     list: {
@@ -398,15 +338,6 @@ const createStyles = (s: Skin, L = calmColors(s).shopList) =>
       paddingStart: s.spacing.stack,
       paddingTop: s.spacing.stack,
     },
-    pinned: {
-      backgroundColor: L.next.idle.fill,
-      borderTopColor: L.next.idle.line,
-      borderTopWidth: s.shape.divider,
-      paddingBottom: s.spacing.stack,
-      paddingHorizontal: s.spacing.stack,
-      paddingTop: s.spacing.small,
-    },
-    nextRow: { borderRadius: s.shape.radius / 2, overflow: "hidden" },
   });
 
 export default ShopListView;

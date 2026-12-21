@@ -1,6 +1,7 @@
 import { FeedbackSlot, Presence } from "@/components/elements/Feedback";
 import { SwipeGame } from "@/hooks/screens/useSwipeGame";
 import common from "@/i18n/common";
+import { rules } from "@/offline/rules";
 import { caseFor } from "@/skins";
 import { DrawnMark } from "@/providers/MarkProvider";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
@@ -55,8 +56,8 @@ const Recap = ({ game }: { game: SwipeGame }) => {
               </View>
             ) : (
               <CButton
-                label={skin.copy.swipe.playAgain}
-                onPress={game.playAgain}
+                label={skin.copy.swipe.playMore(rules().swipe.deckSize)}
+                onPress={game.playMore}
                 icon={(color) => (
                   <ArcadeIcon
                     size={skin.size.icon.action}

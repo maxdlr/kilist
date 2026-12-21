@@ -1,4 +1,4 @@
-import { AdminInstallStats, AdminStats, useAdmin } from "@/admin/api";
+import { AdminInstallStats, AdminStats, featureName, useAdmin } from "@/admin/api";
 import { A, AChips, ALoading, AText, ARow, AScreen, ASection, ATiles } from "@/admin/ui";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -33,7 +33,7 @@ const StatsScreen = () => {
 
   if (!stats) return <ALoading />;
 
-  const { growth, firstDays, use, shopping, business, health } = stats;
+  const { growth, firstDays, use, business, health } = stats;
   const peak = Math.max(1, ...growth.signups.map((day) => day.count));
   const totalLang = Math.max(1, growth.languages.fr + growth.languages.en + growth.languages.phone);
   const langs = [
@@ -49,7 +49,7 @@ const StatsScreen = () => {
     <AScreen
       back
       title="Stats"
-      subtitle={`New, active and shopping figures cover ${periodLabel}. Totals are all time.`}
+      subtitle={`New and active figures cover ${periodLabel}. Totals are all time.`}
       refreshing={isValidating}
       onRefresh={() => {
         mutate();
@@ -75,14 +75,8 @@ const StatsScreen = () => {
           <ARow label="Back after 30 days" value={cohortPct(installs.retention.day30)} />
           <ARow label="Rounds finished" value={n(installs.rounds)} />
           <ARow label="Cards per round" value={n(installs.cardsPerRound)} />
-          <ARow label="Shopping runs finished" value={n(installs.runs)} />
-          <ARow label="Suggestions taken" value={n(installs.suggestionsTaken)} />
           <ARow label="Foods per inventory (median)" value={n(installs.foodsPerInventory)} />
-          <ARow label="Skins in use" value={installs.skins.map((row) => `${row.name} ${pct(row.share)}`).join(", ") || "–"} />
-          <ARow
-            label="Account gates shown"
-            value={`${installs.gates.household} household · ${installs.gates.versus} Versus`}
-          />
+          <ARow label="Household gates shown" value={n(installs.gates.household)} />
           <ARow
             label="Signups after a gate"
             value={`${installs.gates.signupsAfterGate} of ${installs.gates.signups} · ${pct(installs.gates.conversion)}`}
@@ -132,7 +126,6 @@ const StatsScreen = () => {
         <View style={styles.inner}>
           <Bar label="Households with 5+ foods" rate={firstDays.pickedFive} />
           <Bar label="First game within 24 h" rate={firstDays.firstGame} />
-          <Bar label="First shopping trip within 7 days" rate={firstDays.firstTrip} />
         </View>
         <ARow label="Back after 1 day" value={cohortPct(firstDays.retention.day1)} />
         <ARow label="Back after 7 days" value={cohortPct(firstDays.retention.day7)} />
@@ -144,27 +137,16 @@ const StatsScreen = () => {
         <ARow label="Games finished" value={pct(use.gamesFinished)} />
         <ARow label={'"Not sure" answers'} value={pct(use.unsure)} />
         <ARow label={'Most "not sure"'} value={use.mostUnsure.join(", ") || "–"} />
-        <ARow label="Skins in use" value={use.skins.map((skin) => `${skin.skin} ${pct(skin.share)}`).join(" · ") || "–"} />
-      </ASection>
-
-      <ASection title="Shopping">
-        <ARow first label="Trips" value={n(shopping.trips)} />
-        <ARow label="Items per trip (median)" value={n(shopping.itemsPerTrip)} />
-        <ARow label="Trip length (median)" value={n(shopping.tripMinutes, " min")} />
-        <ARow label="Suggested next, then bought" value={shopping.suggestionsShown ? `${pct(shopping.suggestionsTaken)} of ${shopping.suggestionsShown}` : "No data yet"} />
-        <ARow label="Most bought" value={shopping.mostBought.map((food) => food.name).join(", ") || "–"} />
       </ASection>
 
       <ASection title="Business">
-        <ARow first label="Points earned / spent" value={`${n(business.earned)} / ${n(business.spent)}`} />
-        <ARow label="Points given by admins" value={n(business.givenByAdmins)} />
-        <ARow label="Average balance" value={n(business.averageBalance)} />
-        <ARow label="Within 100 points of a skin" value={`${business.nearUnlock} users`} />
-        {business.unlocks.map((row) => (
+        {business.unlocks.length === 0 && <ARow first label="No paid features yet" tone="disabled" />}
+        {business.unlocks.map((row, index) => (
           <ARow
-            key={row.skin}
-            label={`${row.skin.charAt(0).toUpperCase()}${row.skin.slice(1)} unlocked`}
-            value={`${row.total} · ${row.points} points, ${row.gift} gifts, ${row.purchase} bought`}
+            key={row.feature}
+            first={index === 0}
+            label={featureName(row.feature)}
+            value={`${row.total} · ${row.gift} gifts, ${row.purchase} bought`}
           />
         ))}
       </ASection>

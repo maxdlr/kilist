@@ -1,8 +1,8 @@
 import type { ActionPanelRequest } from "@/components/elements/ActionPanel";
 import type { SwipeDeckFling, SwipeDeckReturn, SwipeDirection } from "@/components/elements/SwipeDeck";
-import useSwipeFoods, { SwipeReward } from "@/providers/SwipeFoodsProvider";
+import useSwipeFoods from "@/providers/SwipeFoodsProvider";
+import { isNeededFoodsKey, NEEDED_FOODS_URL } from "@/hooks/screens/useShopList";
 import { useSkin } from "@/providers/SkinProvider";
-import useTickets from "@/providers/TicketsProvider";
 import useMark from "@/providers/MarkProvider";
 import { useReportFeedback } from "@/providers/FeedbackStore";
 import { putFoodLevel } from "@/utils/foodLevel";
@@ -12,6 +12,7 @@ import { caseFor } from "@/skins";
 import common from "@/i18n/common";
 import { FoodType, ListType } from "@/types/model";
 import { useFocusEffect } from "expo-router";
+import { useSWRConfig } from "swr";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const IN_STOCK: Record<SwipeDirection, boolean | null> = {
@@ -19,20 +20,19 @@ const IN_STOCK: Record<SwipeDirection, boolean | null> = {
   left: false,
   up: null,
 };
-const BONUS_VISIBLE_MS = 700;
 const HINT_VISIBLE_MS = 900;
 
-type SwipeMode = "daily" | "replay" | "again";
+type SwipeMode = "daily" | "replay" | "more";
 
 type HeldSwipe = { food: FoodType; direction: SwipeDirection; replay: boolean };
 
 export type SwipeGameScreen = "loading" | "start" | "play" | "done" | "closed" | "empty";
 
 const useSwipeGame = () => {
-  const tickets = useTickets();
   const skin = useSkin();
   const report = useReportFeedback();
   const { mark } = useMark();
+  const { mutate } = useSWRConfig();
   const [removing, setRemoving] = useState<FoodType | null>(null);
   const [mode, setMode] = useState<SwipeMode>("daily");
   const [allSorted, setAllSorted] = useState(false);
@@ -64,15 +64,9 @@ const useSwipeGame = () => {
   const [hint, setHint] = useState<SwipeDirection | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdHint = useRef(false);
-  const [earned, setEarned] = useState(0);
-  const [bonus, setBonus] = useState(0);
-  const [bonusPop, setBonusPop] = useState(0);
-  const [startedAt, setStartedAt] = useState(0);
-  const [finishedAt, setFinishedAt] = useState(0);
   const flingRef = useRef<SwipeDeckFling | null>(null);
   const outRef = useRef<FoodType[]>([]);
-  const pendingUpdates = useRef<Promise<SwipeReward | null>[]>([]);
-  const bonusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingUpdates = useRef<Promise<boolean>[]>([]);
   const heldRef = useRef<HeldSwipe | null>(null);
   const [canUndo, setCanUndo] = useState(false);
   const [returning, setReturning] = useState<SwipeDeckReturn>(null);
@@ -83,7 +77,6 @@ const useSwipeGame = () => {
 
   useEffect(
     () => () => {
-      if (bonusTimer.current) clearTimeout(bonusTimer.current);
       if (hintTimer.current) clearTimeout(hintTimer.current);
     },
     [],
@@ -103,7 +96,6 @@ const useSwipeGame = () => {
     holdHint.current = false;
   }, []);
 
-  const collectRef = useRef<(reward: SwipeReward | null) => SwipeReward | null>((reward) => reward);
   const updateRef = useRef(update);
 
   useEffect(() => {
@@ -116,13 +108,11 @@ const useSwipeGame = () => {
     heldRef.current = null;
     setCanUndo(false);
     pendingUpdates.current.push(
-      updateRef
-        .current({
-          foodId: held.food.id,
-          isInStock: IN_STOCK[held.direction],
-          ...(held.replay && { replay: true }),
-        })
-        .then((reward) => collectRef.current(reward)),
+      updateRef.current({
+        foodId: held.food.id,
+        isInStock: IN_STOCK[held.direction],
+        ...(held.replay && { replay: true }),
+      }),
     );
   }, []);
 
@@ -133,6 +123,7 @@ const useSwipeGame = () => {
       return () => {
         commitHeld();
         setPhase((current) => (current === "done" ? "idle" : current));
+        setQuit(false);
         setAllSorted(false);
       };
     }, [mutateFoods, mutateGame, commitHeld]),
@@ -143,7 +134,7 @@ const useSwipeGame = () => {
   const playDeck = async (next: Exclude<SwipeMode, "daily">) => {
     const count = await loadDeck(next);
     if (count === 0) {
-      if (next === "again") setAllSorted(true);
+      if (next === "more") setAllSorted(true);
       return false;
     }
     setMode(next);
@@ -161,10 +152,6 @@ const useSwipeGame = () => {
     setSwiped(0);
     outRef.current = [];
     setOutFoods([]);
-    setEarned(0);
-    setBonus(0);
-    setStartedAt(Date.now());
-    setFinishedAt(0);
     pendingUpdates.current = [];
     heldRef.current = null;
     setCanUndo(false);
@@ -180,30 +167,9 @@ const useSwipeGame = () => {
     setPhase("idle");
   };
 
-  const collect = (reward: SwipeReward | null) => {
-    if (!reward) return reward;
-    setEarned((total) => total + reward.earned);
-    setBonus((total) => total + reward.bonus);
-    if (reward.balance !== null) tickets.setBalance(reward.balance);
-    if (reward.bonus > 0) {
-      setBonusPop(reward.bonus);
-      if (bonusTimer.current) clearTimeout(bonusTimer.current);
-      bonusTimer.current = setTimeout(() => setBonusPop(0), BONUS_VISIBLE_MS);
-    }
-    return reward;
-  };
-
-  useEffect(() => {
-    collectRef.current = collect;
-  });
-
   const listedIds = async () => {
-    const { data: openId } = await axios.get<number | null>("shop-list/open");
-    const foods =
-      typeof openId === "number"
-        ? (await axios.get<{ foods: FoodType[] }>(`shop-list/${openId}`)).data?.foods
-        : (await axios.get<FoodType[]>("shop-list/preview")).data;
-    return new Set((foods ?? []).map((food) => food.id));
+    const { data: needed } = await axios.get<FoodType[]>(NEEDED_FOODS_URL);
+    return new Set((needed ?? []).map((food) => food.id));
   };
 
   const checkRecap = async (out: FoodType[]) => {
@@ -221,13 +187,12 @@ const useSwipeGame = () => {
   };
 
   const finishRound = (out: FoodType[]) => {
-    setFinishedAt(Date.now());
     setPhase("done");
     setRoundRecap({ day: today, added: [], kept: [], checking: out.length > 0 });
     Promise.allSettled(pendingUpdates.current)
       .then(() => checkRecap(out))
       .then(completeSession)
-      .then(tickets.refresh);
+      .then(() => mutate(isNeededFoodsKey));
   };
 
   const addAnyway = async (food: FoodType) => {
@@ -325,7 +290,7 @@ const useSwipeGame = () => {
         ? "loading"
         : phase === "play" && foods?.length
           ? "play"
-          : game?.playedToday || quit
+          : quit
             ? "closed"
             : !foods?.length
               ? "empty"
@@ -334,27 +299,18 @@ const useSwipeGame = () => {
   return {
     screen,
     foods: foods ?? [],
-    level: game?.level ?? 1,
     position: swiped,
     total: swiped + (foods?.length ?? 0),
     outFoods,
     intent,
     hint,
     setIntent,
-    earned,
-    bonus,
-    bonusPop,
-    seconds: finishedAt ? Math.round((finishedAt - startedAt) / 1000) : 0,
-    balance: tickets.counter?.balance,
-    counter: tickets.counter,
-    nextPrize: tickets.nextPrize,
-    nextPrizeFunds: tickets.nextPrizeFunds,
     flingRef,
     fling,
     begin,
     leave,
     replay: () => playDeck("replay"),
-    playAgain: () => playDeck("again"),
+    playMore: () => playDeck("more"),
     allSorted,
     isReplay: mode === "replay",
     mode,

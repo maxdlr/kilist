@@ -1,19 +1,13 @@
 import { getLang, type Lang } from "@/i18n";
 import calm from "./calm";
-import roast from "./roast";
-import versus from "./versus";
 import { CUSTOM_THEME_ID } from "./customTheme";
 import type { Skin, SkinPaint, SkinSource } from "./types";
-
-export const DEFAULT_SKIN_ID = "calm";
-
-export const SKINS: SkinSource[] = [roast, versus, calm];
 
 const localized = new Map<string, Skin>();
 const previewed = new Map<string, Skin>();
 const PREVIEW_CACHE = 4;
 
-export const localize = (
+const localize = (
   source: SkinSource,
   lang: Lang,
   themeId?: string | null,
@@ -69,19 +63,8 @@ export const localize = (
   return skin;
 };
 
-export const findSkin = (
-  id?: string | null,
-  lang: Lang = getLang(),
-  themeId?: string | null,
-  customColor?: string | null,
-): Skin =>
-  localize(
-    SKINS.find((skin) => skin.id === id) ??
-      SKINS.find((skin) => skin.id === DEFAULT_SKIN_ID)!,
-    lang,
-    themeId,
-    customColor,
-  );
+export const findSkin = (lang: Lang = getLang(), themeId?: string | null, customColor?: string | null): Skin =>
+  localize(calm, lang, themeId, customColor);
 
 export const caseFor = (skin: Skin, text: string) =>
   skin.textCase === "upper" ? text.toUpperCase() : text;

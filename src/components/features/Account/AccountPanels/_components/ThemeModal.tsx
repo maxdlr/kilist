@@ -5,7 +5,8 @@ import { ThemedText } from "@/components/elements/ThemedText";
 import Title from "@/components/elements/Title";
 import common from "@/i18n/common";
 import Press from "@/components/elements/Press";
-import { openPremium, PremiumTag, usePremium, usePremiumFade } from "@/components/features/Premium/PremiumLock";
+import { LockIcon } from "@/components/icons";
+import useCustomTheme from "@/hooks/useCustomTheme";
 import { getLang } from "@/i18n";
 import { useSkin, useSkinStyles, useSkinSwitch } from "@/providers/SkinProvider";
 import { findSkin } from "@/skins";
@@ -20,23 +21,21 @@ const LEVELS: LevelNumber[] = [1, 2, 3, 4, 5];
 type ThemeEntry = Skin["themes"][number];
 
 const ThemeCard = ({
-  skinId,
   theme,
   current,
-  gated,
+  price,
   onPress,
 }: {
-  skinId: string;
   theme: ThemeEntry;
   current: boolean;
-  gated: boolean;
+  price: string | null;
   onPress: () => void;
 }) => {
   const skin = useSkin();
   const styles = useSkinStyles(createStyles);
-  const fade = usePremiumFade();
-  const faded = gated && fade;
-  const look = findSkin(skinId, getLang(), theme.id, theme.color);
+  const gated = price !== null;
+  const faded = gated && { opacity: skin.feedback.held.opacity };
+  const look = findSkin(getLang(), theme.id, theme.color);
   const colors = look.colors;
   const caption = current ? common.themeCurrent : theme.custom ? common.themeCustomEdit : null;
 
@@ -46,7 +45,7 @@ const ThemeCard = ({
       accessibilityState={{ selected: current }}
       accessibilityLabel={
         gated
-          ? common.premium.lockAria(theme.name)
+          ? common.themeLocked.aria(theme.name, price)
           : `${theme.name}${current ? `, ${common.themeCurrent}` : ""}${theme.custom ? `, ${common.themeCustomEdit}` : ""}`
       }
       onPress={onPress}
@@ -84,7 +83,12 @@ const ThemeCard = ({
           {theme.name}
         </ThemedText>
         {gated ? (
-          <PremiumTag />
+          <View style={styles.tag}>
+            <LockIcon color={skin.panel.ink} size={skin.type.caption + 2} />
+            <ThemedText size={skin.type.caption} color={skin.panel.ink} numberOfLines={1}>
+              {price}
+            </ThemedText>
+          </View>
         ) : caption && (
           <ThemedText size={skin.type.caption} color={skin.panel.ink} numberOfLines={1}>
             {caption}
@@ -97,9 +101,10 @@ const ThemeCard = ({
 
 const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const { skin, setTheme, previewColor, setCustomColor } = useSkinSwitch();
-  const premium = usePremium();
+  const customTheme = useCustomTheme();
   const styles = useSkinStyles(createStyles);
   const [editing, setEditing] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const picked = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -143,13 +148,9 @@ const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => voi
     onClose();
   };
 
-  const toPremium = () => {
-    onClose();
-    openPremium();
-  };
-
   const close = () => {
     if (editing) cancel();
+    setLocked(false);
     onClose();
   };
 
@@ -198,21 +199,25 @@ const ThemeModal = ({ visible, onClose }: { visible: boolean; onClose: () => voi
           </Title>
           <View accessibilityRole="radiogroup" style={styles.list}>
             {skin.themes.map((theme) => {
-              const gated = !!theme.custom && !premium;
+              const gated = !!theme.custom && !customTheme.owned;
               return (
                 <ThemeCard
                   key={theme.id}
-                  skinId={skin.id}
                   theme={theme}
                   current={theme.id === skin.theme?.id}
-                  gated={gated}
+                  price={gated ? (customTheme.price ?? "") : null}
                   onPress={() =>
-                    gated ? toPremium() : theme.custom && theme.color ? edit(theme.color) : pick(theme.id)
+                    gated ? setLocked(true) : theme.custom && theme.color ? edit(theme.color) : pick(theme.id)
                   }
                 />
               );
             })}
           </View>
+          {locked && (
+            <ThemedText size={skin.type.body} color={skin.panel.ink} accessibilityLiveRegion="polite">
+              {common.themeLocked.line(customTheme.price)}
+            </ThemedText>
+          )}
         </>
       )}
     </BottomPanel>
@@ -246,6 +251,7 @@ const createStyles = (s: Skin) =>
     level: { borderRadius: s.spacing.small, height: s.spacing.inline, width: s.spacing.inline },
     pill: { borderWidth: 1, height: s.spacing.inline + 2, width: s.size.swatch * 1.6 },
     text: { flex: 1, minWidth: 0 },
+    tag: { alignItems: "center", flexDirection: "row", gap: s.spacing.tight },
   });
 
 export default ThemeModal;

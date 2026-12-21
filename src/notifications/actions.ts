@@ -6,9 +6,8 @@ export type NewsView = { id: string; label: string; route: string; triggers: New
 const panel = (id: string, label: string): NewsTrigger => ({ id, label, param: "panel", value: id });
 
 export const NEWS_VIEWS: NewsView[] = [
-  { id: "home", label: "Home", route: "/", triggers: [] },
+  { id: "list", label: "Shopping list", route: "/", triggers: [panel("add", "Add a product")] },
   { id: "game", label: "Game", route: "/swipe", triggers: [] },
-  { id: "list", label: "Shopping list", route: "/shop", triggers: [panel("add", "Add a product")] },
   {
     id: "inventory",
     label: "Inventory",
@@ -27,7 +26,6 @@ export const NEWS_VIEWS: NewsView[] = [
       panel("credits", "Credits"),
     ],
   },
-  { id: "looks", label: "Looks", route: "/looks", triggers: [] },
 ];
 
 export const WEB_LINK = "link";

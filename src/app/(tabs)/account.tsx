@@ -1,9 +1,9 @@
 import BackBar from "@/components/elements/BackBar";
-import { SkinScreen } from "@/skins/screens";
+import Account from "@/skins/calm/screens/Account";
 
 const AccountScreen = () => (
   <BackBar>
-    <SkinScreen slot="Account" />
+    <Account />
   </BackBar>
 );
 

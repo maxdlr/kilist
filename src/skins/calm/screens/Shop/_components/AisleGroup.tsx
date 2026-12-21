@@ -16,32 +16,26 @@ const TINT = {
 const AisleGroup = ({
   label,
   count,
-  progress,
   focused,
-  started,
   targeted,
   dimmed = false,
   action,
-  kind = "aisle",
   onLayout,
   children,
 }: {
   label: string;
   count: string;
-  progress: number;
   focused: boolean;
-  started: boolean;
   targeted: boolean;
   dimmed?: boolean;
   action?: ReactNode;
-  kind?: "aisle" | "next";
   onLayout?: (event: LayoutChangeEvent) => void;
   children: ReactNode;
 }) => {
   const skin = useSkin();
   const L = useCalmColors().shopList.aisle;
   const styles = useSkinStyles(createStyles);
-  const ink = targeted ? L.title.targeted : kind === "next" ? L.title.next : focused ? L.title.focused : L.title.idle;
+  const ink = targeted ? L.title.targeted : focused ? L.title.focused : L.title.idle;
 
   return (
     <Animated.View
@@ -52,9 +46,7 @@ const AisleGroup = ({
       style={[dimmed && styles.dimmed, FADE]}
     >
       <View style={styles.label} accessibilityRole="header">
-        {kind === "aisle" && (
-          <View style={[styles.corner, { borderColor: started ? L.corner.started : focused ? L.corner.focused : L.corner.idle }, TINT]} />
-        )}
+        <View style={[styles.corner, { borderColor: focused ? L.corner.focused : L.corner.idle }, TINT]} />
         <CText size={skin.type.caption} weight={targeted ? "semibold" : "medium"} color={ink} numberOfLines={1}>
           {label}
         </CText>
@@ -64,14 +56,8 @@ const AisleGroup = ({
         </CText>
         {action && <View style={styles.action}>{action}</View>}
       </View>
-      <View style={[styles.rows, kind === "next" && styles.nextRows]}>
-        {kind === "aisle" ? (
-          <View style={[styles.spine, { backgroundColor: focused ? L.track.focused : L.track.idle }, TINT]}>
-            <View style={[styles.fill, { height: `${Math.round(progress * 100)}%` }, TINT]} />
-          </View>
-        ) : (
-          <View style={[styles.bar, { backgroundColor: L.nextBar }]} />
-        )}
+      <View style={styles.rows}>
+        <View style={[styles.spine, { backgroundColor: focused ? L.track.focused : L.track.idle }, TINT]} />
         {children}
       </View>
     </Animated.View>
@@ -110,7 +96,6 @@ const createStyles = (s: Skin, L = calmColors(s).shopList.aisle) =>
     action: { flex: 1, alignItems: "flex-end" },
     dimmed: { opacity: L.dimmedOpacity },
     rows: { paddingStart: s.spacing.stack - 2 },
-    nextRows: { paddingStart: LINE },
     spine: {
       borderBottomLeftRadius: 2,
       borderBottomRightRadius: 2,
@@ -119,15 +104,6 @@ const createStyles = (s: Skin, L = calmColors(s).shopList.aisle) =>
       overflow: "hidden",
       position: "absolute",
       top: 0,
-      width: LINE,
-    },
-    fill: { backgroundColor: L.progress, left: 0, position: "absolute", right: 0, top: 0 },
-    bar: {
-      borderRadius: 2,
-      bottom: s.spacing.small,
-      left: 0,
-      position: "absolute",
-      top: s.spacing.small,
       width: LINE,
     },
   });

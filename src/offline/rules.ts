@@ -10,7 +10,6 @@ export type Rules = {
   suggestions: { everyDays: number; retryDays: number; maxDeclines: number };
   swipe: {
     deckSize: number;
-    firstDeckSize?: number;
     eligibleBelow: number;
     restHours: number;
     staleDays: number;
@@ -28,14 +27,7 @@ export type Rules = {
     frequencyDays: { min: number; max: number };
   };
   rhythm?: { minPurchases: number; keep: number; share: number; minDays: number; sameBuyHours: number };
-  tickets: {
-    perSwipe: number;
-    speedBonus: number;
-    speedWindowMs: number;
-    paidSwipesPerDay: number;
-    payWindowHours: number;
-  };
-  shop: { snoozeHours: number; sameTripMinutes: number; suggestBelow: number; buyBelow?: number };
+  shop: { buyBelow: number };
   products: { maxBarcodes: number; quantityLength: number; noteLength?: number };
   aisleGroups?: { maxItems: number; families: { key: string; aisles: string[] }[] };
   summary?: {
@@ -52,7 +44,7 @@ export type Rules = {
   };
 };
 
-const SECTIONS = ["suggestions", "swipe", "tickets", "shop", "products"] as const;
+const SECTIONS = ["suggestions", "swipe", "shop", "products"] as const;
 
 let current: Rules | null = null;
 const listeners = new Set<() => void>();

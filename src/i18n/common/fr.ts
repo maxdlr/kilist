@@ -1,4 +1,3 @@
-import countRange from "@/utils/countRange";
 import type { CommonText } from "./en";
 
 const fr: CommonText = {
@@ -6,7 +5,6 @@ const fr: CommonText = {
   unexpected: "Un problème est survenu. Réessaie.",
   needsConnection: "Il faut une connexion pour ça.",
   needsAccount: "Il te faut un compte pour ça.",
-  notEnoughTickets: "Pas encore assez de tickets.",
   guestName: "Invité",
   feedback: {
     retry: "Réessayer",
@@ -29,11 +27,8 @@ const fr: CommonText = {
     logoutFailed: "Impossible de te déconnecter",
     saveFailed: "Impossible d'enregistrer",
     nothingLost: "Rien n'est perdu. Réessaie.",
-    notInBasket: "Pas mis dans le panier",
-    notLater: "Pas reporté",
     rowRetry: "Réessayer",
     answerLost: "Ta dernière réponse n'a pas été enregistrée",
-    answerBack: (name: string) => `${name} revient en haut. Swipe-le encore.`,
     googleLine: "Réessaie, ou utilise ton nom et ton mot de passe.",
     passwordChanged: "Mot de passe changé",
     passwordChangedLine: "Connecte-toi avec le nouveau.",
@@ -47,9 +42,6 @@ const fr: CommonText = {
     shareFallbackLine: "Montre plutôt le QR code à quelqu'un de ton foyer.",
     showQr: "Montrer le QR code",
     linkFallback: "Impossible d'ouvrir le lien.",
-    unlockFailed: (name: string) => `Impossible de débloquer ${name}`,
-    wearFailed: (name: string) => `Impossible de mettre ${name}`,
-    pointsKept: "Tes points n'ont pas été dépensés. Réessaie.",
     notFound: "Produit introuvable",
     notFoundLine: "Scanne-en un autre, ou tape son nom.",
     typeName: "Taper son nom",
@@ -57,7 +49,6 @@ const fr: CommonText = {
       `${failed} rayon${failed > 1 ? "s" : ""} sur ${total} non enregistré${failed > 1 ? "s" : ""}`,
     aislesFailedLine:
       "Les autres sont gardés. Appuie sur Terminé pour réessayer.",
-    inventoryWait: "Ton inventaire se prépare…",
     recapKept: "Pas encore sur ta liste",
     recapKeptLine: "Vraiment ? Ajoute-les si tu n'en as vraiment plus.",
     addAnyway: "Ajouter",
@@ -99,7 +90,6 @@ const fr: CommonText = {
     `Rejoins mon foyer sur Kilist avec ce code : ${code}`,
   householdSwitched: "Foyer changé",
   loading: "Chargement",
-  scanQr: "Scanne le QR code d'un foyer",
   creditsIcons: "Icons8 · icons8.com",
   creditsProductsLabel: "Noms des produits",
   creditsProducts: "Open Food Facts · openfoodfacts.org",
@@ -112,6 +102,11 @@ const fr: CommonText = {
   themeCustomLine: "L'app change en direct.",
   themeCustomApply: "Garder cette couleur",
   themeCustomEdit: "Modifier la couleur",
+  themeLocked: {
+    aria: (name: string, price: string | null) => `${name}, verrouillé${price ? `, ${price}` : ""}`,
+    line: (price: string | null) =>
+      `Ta propre couleur s'achète une fois${price ? ` pour ${price}` : ""}. L'achat dans l'app arrive bientôt.`,
+  },
   themeHue: "Teinte",
   themeShade: "Nuance",
   news: {
@@ -124,14 +119,8 @@ const fr: CommonText = {
     events: {
       memberJoined: "Un membre arrive",
       memberLeft: "Un membre part",
-      skinUnlock: "Je débloque un skin",
       productNews: "Nouveautés Kilist",
       dailyReminder: "Rappel du jeu du jour",
-      specialListInvite: "On m'invite à une liste spéciale",
-      specialListActivity: "Un article redevient à prendre, ou quelqu'un prend le mien",
-      specialListReminder: "Rappel de ce que j'ai pris",
-      specialListMoney: "Quelqu'un me paie, ou répond à mon paiement",
-      specialListEnded: "Une liste spéciale se termine : qui doit quoi",
     } as Record<string, string>,
     choices: {
       none: "Désactivé",
@@ -251,9 +240,8 @@ const fr: CommonText = {
     },
   },
   tabs: {
-    index: "Accueil",
+    index: "Liste de courses",
     inventory: "Inventaire",
-    shop: "Liste de courses",
     swipe: "Jeu de swipe",
     account: "Compte",
     admin: "Admin",
@@ -261,35 +249,10 @@ const fr: CommonText = {
   shop: {
     undo: "Annuler le dernier produit",
     undone: (name: string) => `${name} est de retour sur ta liste`,
-    startTitle: (low: number, high: number) =>
-      `${countRange(low, high)} ${high === 1 ? "chose" : "choses"} à acheter`,
-    startLabel: "Ta liste",
-    startHow: "Une fois au magasin",
-    startRight: "Glisse à droite quand c'est dans ton panier.",
-    startLeft: "Glisse à gauche pour le garder pour la prochaine fois.",
-    start: "Commencer",
-    finish: "Terminer",
-    stopTitle: "Arrêter les courses ?",
-    stopLine: (bought: number, total: number) =>
-      `Tu as acheté ${bought} sur ${total}. Le reste reste sur ta liste dans tous les cas.`,
-    stopSave: "Enregistrer mes achats",
-    stopDiscard: "Ne pas compter ces courses",
-    stopKeep: "Continuer les courses",
     selected: (count: number) =>
       `${count} ${count === 1 ? "sélectionné" : "sélectionnés"}`,
-    buyLater: (count: number) => `Plus tard (${count})`,
     add: "Ajouter un produit",
     addTitle: "Ajouter un produit",
-    addName: "Nom",
-    addLine:
-      "Il est enregistré dans ton inventaire. Tu l'as acheté aujourd'hui ?",
-    addExists: (name: string) =>
-      `${name} est déjà dans ton inventaire. Tu l'as acheté aujourd'hui ?`,
-    addBought: "Acheté",
-    addToList: "Ajouter à la liste",
-    addListLine: "Il est enregistré dans ton inventaire et ajouté à ta liste.",
-    addLater: "La prochaine fois",
-    addMissing: "Écris d'abord un nom",
     scan: "Scanner un code-barres",
     scanLine: "Vise le code-barres du produit avec la caméra.",
     scanCancel: "Taper plutôt le nom",
@@ -328,27 +291,8 @@ const fr: CommonText = {
     stampSkip: "Passé",
   },
   home: {
-    specialLists: "Listes spéciales",
     admin: "Admin",
-    createAccount: "Crée un compte pour synchroniser et partager",
     confirmEmail: "Confirme ton e-mail pour partager ton foyer",
-    teasers: {
-      versus: "Fais la course avec ton foyer sur les 10 mêmes produits.",
-    } as Record<string, string>,
-    prizesAria: "Ouvrir le comptoir des lots",
-  },
-  premium: {
-    tag: "Premium",
-    lockAria: (feature: string) => `${feature}, réservé à Premium. Ouvre Premium.`,
-    title: "Premium",
-    line: "Profite de tout ce que Kilist propose.",
-    perks: ["Le style Versus, sans les points", "Ta propre couleur d'appli"],
-    soon: "Premium n'est pas encore disponible. Ça arrive bientôt.",
-  },
-  looks: {
-    discover: "Découvrir",
-    preview: "Aperçu",
-    previewAria: (name: string) => `Aperçu de ${name} avec tes données`,
   },
   deleteAccount: {
     typeName: "Écris ton nom d'utilisateur pour confirmer",
@@ -361,24 +305,12 @@ const fr: CommonText = {
       `Pour rejoindre le foyer, confirme ton e-mail. On va t'envoyer un code à 6 chiffres à ${email}.`,
     joinSkip: "Rejoindre plus tard",
   },
-  rowMore: "Plus",
-  checkFood: (name: string, level: string) => `${name}, ${level}`,
   cameraNeeded:
     "L'accès à la caméra est nécessaire pour scanner un code de foyer.",
   code: (code: string) => `Code : ${code}`,
-  shareHouseholdAria: "Partager le code du foyer",
-  qrHouseholdAria: "Afficher le QR code du foyer",
-  searchFoods: "Chercher tes produits",
-  skipFood: "Passer ce produit",
-  addFood: "Ajouter ce produit",
-  stopShopping: "Arrêter les courses",
-  reverseOrder: "Inverser l'ordre",
   ariaOut: "Plus en stock",
-  ariaUnsure: "Je ne sais pas",
   ariaIn: "En stock",
   allowCamera: "Autoriser la caméra",
-  sortByName: "Trier par nom",
-  sortByScore: "Trier par besoin",
   hidePassword: "Masquer le mot de passe",
   showPassword: "Afficher le mot de passe",
   selected: "sélectionné",

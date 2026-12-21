@@ -2,31 +2,17 @@ import db from "@/offline/db";
 import { CUSTOM_THEME_ID } from "./customTheme";
 
 const LEGACY_CUSTOM = "blood";
+// Keys keep the "calm" skin id so choices saved before 1.1.0 carry over.
+const THEME_KEY = "keep:theme:calm";
+const COLOR_KEY = "keep:theme:calm:color";
 
-const keyOf = (skinId: string) => `keep:theme:${skinId}`;
-const colorKeyOf = (skinId: string) => `keep:theme:${skinId}:color`;
-const known = new Map<string, string | undefined>();
-const knownColors = new Map<string, string | undefined>();
-
-export const savedTheme = (skinId: string) => {
-  if (!known.has(skinId)) {
-    const saved = db.loadValue<string>(keyOf(skinId));
-    known.set(skinId, saved === LEGACY_CUSTOM ? CUSTOM_THEME_ID : saved);
-  }
-  return known.get(skinId);
+export const savedTheme = () => {
+  const saved = db.loadValue<string>(THEME_KEY);
+  return saved === LEGACY_CUSTOM ? CUSTOM_THEME_ID : saved;
 };
 
-export const saveTheme = (skinId: string, themeId: string) => {
-  known.set(skinId, themeId);
-  db.saveValue(keyOf(skinId), themeId);
-};
+export const saveTheme = (themeId: string) => db.saveValue(THEME_KEY, themeId);
 
-export const savedColor = (skinId: string) => {
-  if (!knownColors.has(skinId)) knownColors.set(skinId, db.loadValue<string>(colorKeyOf(skinId)));
-  return knownColors.get(skinId);
-};
+export const savedColor = () => db.loadValue<string>(COLOR_KEY);
 
-export const saveColor = (skinId: string, color: string) => {
-  knownColors.set(skinId, color);
-  db.saveValue(colorKeyOf(skinId), color);
-};
+export const saveColor = (color: string) => db.saveValue(COLOR_KEY, color);

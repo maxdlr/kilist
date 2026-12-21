@@ -11,7 +11,6 @@ const FILTERS = [
   { value: "all", label: "All" },
   { value: "needed", label: "Needed" },
   { value: "noIcon", label: "No icon" },
-  { value: "snoozed", label: "Next time" },
 ] as const;
 
 type Scope = { kind: "household"; id: number; label: string } | { kind: "user"; id: number; label: string } | null;
@@ -81,7 +80,6 @@ const FoodsScreen = () => {
       userId: scope?.kind === "user" ? scope.id : undefined,
       needed: filter === "needed" && "1",
       noIcon: filter === "noIcon" && "1",
-      snoozed: filter === "snoozed" && "1",
     })}`,
   );
 

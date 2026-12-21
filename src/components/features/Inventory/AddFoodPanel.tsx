@@ -1,3 +1,4 @@
+import { isNeededFoodsKey } from "@/hooks/screens/useShopList";
 import common from "@/i18n/common";
 import useInventory, { InventoryProvider } from "@/providers/InventoryProvider";
 import useMark from "@/providers/MarkProvider";
@@ -35,7 +36,7 @@ const AddFoodForm = ({ visible, onClose }: { visible: boolean; onClose: () => vo
     const failed = await createFood(data);
     if (failed) return failed;
     mark("added", common.marks.added(data.name.trim()));
-    mutate((key) => typeof key === "object" && key !== null && (key as { url?: string }).url === "shop-list/preview");
+    mutate(isNeededFoodsKey);
     return null;
   };
 

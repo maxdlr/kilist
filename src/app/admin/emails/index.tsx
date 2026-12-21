@@ -15,11 +15,11 @@ const EmailsScreen = () => {
         {data.length === 0 && <AEmpty line="No templates." />}
         {data.map((template, index) => (
           <ARow
-            key={`${template.id}-${template.skin ?? "default"}`}
+            key={template.id}
             first={index === 0}
-            label={emailTitle(template.id, template.skin)}
+            label={emailTitle(template.id)}
             sub={template.subject}
-            href={`/admin/emails/template?id=${template.id}${template.skin ? `&skin=${template.skin}` : ""}`}
+            href={`/admin/emails/template?id=${template.id}`}
           />
         ))}
       </ASection>

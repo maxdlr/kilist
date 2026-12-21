@@ -19,10 +19,10 @@ type Language = (typeof LANGUAGES)[number]["value"];
 type Mode = (typeof VIEWS)[number]["value"];
 
 const TemplateScreen = () => {
-  const { id, skin } = useLocalSearchParams<{ id: string; skin?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const [lang, setLang] = useState<Language>("en");
   const [view, setView] = useState<Mode>("design");
-  const { data, isValidating, mutate } = useAdmin<AdminEmailPreview>(`/emails/templates/${id}${query({ lang, skin })}`);
+  const { data, isValidating, mutate } = useAdmin<AdminEmailPreview>(`/emails/templates/${id}${query({ lang })}`);
 
   if (!data) return <ALoading />;
 
@@ -30,7 +30,7 @@ const TemplateScreen = () => {
     <AScreen
       back
       backLabel="Emails"
-      title={emailTitle(id, skin)}
+      title={emailTitle(id)}
       subtitle="Read only · sample data"
       refreshing={isValidating}
       onRefresh={() => mutate()}

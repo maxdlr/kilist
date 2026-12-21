@@ -6,7 +6,6 @@ beforeEach(() => {
     suggestions: { everyDays: 2, retryDays: 30, maxDeclines: 2 },
     swipe: {
       deckSize: 10,
-      firstDeckSize: 20,
       eligibleBelow: 0.75,
       restHours: 24,
       staleDays: 7,
@@ -24,8 +23,7 @@ beforeEach(() => {
       frequencyDays: { min: 1, max: 365 },
     },
     rhythm: { minPurchases: 3, keep: 8, share: 0.5, minDays: 2, sameBuyHours: 12 },
-    tickets: { perSwipe: 10, speedBonus: 5, speedWindowMs: 2000, paidSwipesPerDay: 10, payWindowHours: 24 },
-    shop: { snoozeHours: 24, sameTripMinutes: 30, suggestBelow: 0.625, buyBelow: 0.375 },
+    shop: { buyBelow: 0.375 },
     products: { maxBarcodes: 20, quantityLength: 40, noteLength: 300 },
     aisleGroups: {
       maxItems: 3,

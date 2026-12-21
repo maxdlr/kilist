@@ -60,7 +60,7 @@ const UsersScreen = () => {
             first={index === 0}
             label={user.type === "admin" ? `${user.username} · admin` : user.username}
             sub={user.email}
-            value={`${user.skin} · ${languageLabel(user.language, user.deviceLanguage, true)}\n${when(user.lastActive)}`}
+            value={`${languageLabel(user.language, user.deviceLanguage, true)}\n${when(user.lastActive)}`}
             href={`/admin/users/${user.id}`}
             left={
               <View style={styles.avatar}>

@@ -1,7 +1,6 @@
 import useStatusBarStyle from "@/hooks/useStatusBarStyle";
 import { useSkin, useSkinStyles } from "@/providers/SkinProvider";
 import { type DockTone, useDockHeight, useDockHosted, useDockStore } from "@/providers/DockStore";
-import { useIsPreview } from "@/providers/PreviewProvider";
 import { useTabBarVisibility } from "@/providers/TabBarProvider";
 import type { Skin } from "@/skins/types";
 import { ReactNode, useCallback, useEffect, useId, useState } from "react";
@@ -39,8 +38,7 @@ export const Screen = ({
   const { insideTabs } = useTabBarVisibility();
   const tabBar = useTabBarInset();
   const store = useDockStore();
-  const preview = useIsPreview();
-  const hosted = useDockHosted(store) && insideTabs && !preview && store !== null;
+  const hosted = useDockHosted(store) && insideTabs && store !== null;
   const hostHeight = useDockHeight(hosted ? store : null);
   const owner = useId();
   const [focused, setFocused] = useState(false);

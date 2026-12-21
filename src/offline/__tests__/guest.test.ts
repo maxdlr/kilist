@@ -1,4 +1,3 @@
-import type { CatalogPrize } from "../types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryDb } from "../memoryDb";
 
@@ -13,12 +12,6 @@ const { matchGuest, matchLocal } = await import("../routes");
 const { GUEST_LIST_ID, makeGuestSnapshot } = await import("../guest");
 const catalog = await import("../catalog");
 
-const PRIZES = [
-  { id: "skin:calm", kind: "skin" as const, skin: "calm", price: 0 },
-  { id: "skin:roast", kind: "skin" as const, skin: "roast", price: 1000 },
-  { id: "skin:versus", kind: "skin" as const, skin: "versus", price: 1000, accountOnly: true },
-];
-
 const call = (method: string, path: string, body: unknown = {}, query: Record<string, unknown> = {}) => {
   const request = { method, path, query, body };
   const route = matchGuest(request) ?? matchLocal(request);
@@ -26,7 +19,7 @@ const call = (method: string, path: string, body: unknown = {}, query: Record<st
   return route.handler(request, route.match);
 };
 
-const start = (prizes = PRIZES) => store.startGuest(makeGuestSnapshot("Guest", "calm", prizes));
+const start = () => store.startGuest(makeGuestSnapshot("Guest"));
 
 beforeEach(() => {
   memory.db = createMemoryDb();
@@ -48,7 +41,7 @@ describe("guest mode", () => {
   });
 
   it("keeps a name the guest chose, on the phone only", () => {
-    store.startGuest(makeGuestSnapshot("", "calm", PRIZES));
+    store.startGuest(makeGuestSnapshot(""));
 
     call("put", "me/username", { username: "  Max  " });
     store.resetStoreForTests();
@@ -67,26 +60,10 @@ describe("guest mode", () => {
 
     expect(store.isGuest()).toBe(true);
     expect(store.getState()!.foods[0]!.name).toBe("Milk");
-    expect(store.getState()!.prizes.balance).toBe(10);
+    expect(store.getState()!.foods[0]!.histories).toHaveLength(1);
   });
 
-  it("keeps finished shop runs for the signup upload", () => {
-    start();
-    const milk = call("post", "foods/create", { name: "Milk", listId: GUEST_LIST_ID });
-    const id = call("post", "shop-list/start");
-    expect(id).toBeNull();
-    call("put", `foods/swipe/edit/${milk.id}`, { isInStock: false });
-
-    const runId = call("post", "shop-list/start");
-    call("put", `shop-list/edit/${runId}`, { action: "buy", foodId: milk.id });
-
-    const exported = store.exportGuest()!;
-    expect(exported.runs).toHaveLength(1);
-    expect(exported.runs[0]!.boughtFoodIds).toEqual([milk.id]);
-    expect(exported.runs[0]!.endedAt).toBeTruthy();
-  });
-
-  it("exports foods, history, rounds and tickets under a stable id", () => {
+  it("exports foods, history and rounds under a stable id", () => {
     start();
     const milk = call("post", "foods/create", { name: "Milk", listId: GUEST_LIST_ID });
     call("put", `foods/swipe/edit/${milk.id}`, { isInStock: false });
@@ -100,7 +77,6 @@ describe("guest mode", () => {
     expect(first.foods[0]).toMatchObject({ name: "Milk", onList: false });
     expect(first.foods[0]!.histories).toHaveLength(1);
     expect(first.playedAt).toHaveLength(1);
-    expect(first.balance).toBe(10);
     expect(store.hasGuestData()).toBe(true);
   });
 
@@ -110,7 +86,7 @@ describe("guest mode", () => {
 
     memory.db.saveValue("catalog", {
       foodBanks: { en: [{ name: "Milk", icon: "milk" }, { name: "Eggs", icon: "eggs" }], fr: [] },
-      prizes: PRIZES,
+      unlocks: [],
     });
     catalog.resetCatalogForTests();
     call("post", "foods/create", { name: "milk", listId: GUEST_LIST_ID });
@@ -132,54 +108,12 @@ describe("guest mode", () => {
     expect(food.inStockScore).toBe(0.5);
   });
 
-  it("unlocks a skin locally once enough tickets are earned", () => {
+  it("owns no paid feature, whatever the catalogue sells", () => {
     start();
-    expect(() => call("post", "prizes/skin:roast/redeem")).toThrow();
-    expect(() => call("put", "me/skin", { skin: "roast" })).toThrow();
 
-    store.getState()!.prizes.balance = 1200;
-    const counter = call("post", "prizes/skin:roast/redeem");
+    store.applyCatalog({ foodBanks: {}, unlocks: [{ id: "feature:customTheme", feature: "customTheme", price: 99, currency: "EUR" }] });
 
-    expect(counter.balance).toBe(200);
-    expect(call("put", "me/skin", { skin: "roast" }).skin).toBe("roast");
-    expect(store.exportGuest()!.ownedPrizes).toEqual(["skin:roast"]);
-  });
-
-  it("never sells Versus to a guest, whatever the balance", () => {
-    start();
-    store.getState()!.prizes.balance = 5000;
-
-    expect(() => call("post", "prizes/skin:versus/redeem")).toThrow();
-    expect(() => call("put", "me/skin", { skin: "versus" })).toThrow();
-    expect(store.getState()!.prizes.balance).toBe(5000);
-  });
-
-  it("won't unlock a skin before the one it requires", () => {
-    start([...PRIZES, { id: "skin:next", kind: "skin", skin: "next", price: 1000, requires: "skin:roast" }] as CatalogPrize[]);
-    store.getState()!.prizes.balance = 3000;
-
-    expect(() => call("post", "prizes/skin:next/redeem")).toThrow();
-    call("post", "prizes/skin:roast/redeem");
-    expect(call("post", "prizes/skin:next/redeem").balance).toBe(1000);
-  });
-
-  it("keeps a bought skin when the catalogue refreshes", () => {
-    start();
-    store.getState()!.prizes.balance = 1000;
-    call("post", "prizes/skin:roast/redeem");
-
-    store.applyCatalog({ foodBanks: {}, prizes: PRIZES });
-
-    expect(store.getState()!.prizes.prizes.find((prize) => prize.id === "skin:roast")?.owned).toBe(true);
-  });
-
-  it("fills in prizes when the catalogue arrives after the guest started", () => {
-    start([]);
-    expect(store.getState()!.prizes.prizes).toEqual([]);
-
-    store.applyCatalog({ foodBanks: {}, prizes: PRIZES });
-
-    expect(store.getState()!.prizes.prizes.map((prize) => prize.id)).toEqual(["skin:calm", "skin:roast", "skin:versus"]);
+    expect(store.getState()!.unlocks).toEqual([]);
   });
 
   it("asks for the intro once", () => {

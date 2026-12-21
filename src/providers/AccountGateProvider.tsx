@@ -7,13 +7,12 @@ import { useSkin } from "@/providers/SkinProvider";
 import { router, usePathname } from "expo-router";
 import React, { createContext, ReactNode, useCallback, useState } from "react";
 
-export type GatedFeature = "household" | "versus" | "specialLists";
 
 const REMINDER_KEY = "guestReminderAt";
 const REMINDER_AFTER_DAYS = 7;
 const REMINDER_AGAIN_MS = 30 * 24 * 3600000;
 
-const AccountGateContext = createContext<{ requireAccount: (feature: GatedFeature) => void }>({
+const AccountGateContext = createContext<{ requireAccount: () => void }>({
   requireAccount: () => {},
 });
 
@@ -50,15 +49,10 @@ export const AccountGateProvider = ({ children }: { children: ReactNode }) => {
     [copy],
   );
 
-  const requireAccount = useCallback(
-    (feature: GatedFeature) => {
-      countGate(feature);
-      if (feature === "versus") return ask(copy.versusTitle, copy.versusLine);
-      if (feature === "specialLists") return ask(copy.specialListsTitle, copy.specialListsLine);
-      return ask(copy.householdTitle, copy.householdLine);
-    },
-    [ask, copy],
-  );
+  const requireAccount = useCallback(() => {
+    countGate();
+    ask(copy.householdTitle, copy.householdLine);
+  }, [ask, copy]);
 
   const reminderDue = guest && !dismissed && reminderAllowed();
 

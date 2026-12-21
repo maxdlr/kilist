@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
-  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withRepeat,
@@ -16,13 +15,10 @@ import { calmColors, useCalmColors } from "@/skins/calm/theme/useCalmColors";
 import T from "@/skins/calm/text";
 import { CText } from "@/skins/calm/components/CText";
 import { CartIcon, CheckIcon } from "@/components/icons";
-import { SwipeUnder } from "@/skins/calm/screens/Shop/_components/ShopRow";
 
 const SORT_LOOP_MS = 7200;
-const SHOP_LOOP_MS = 5200;
 const CARD_PUSH = 64;
 const CARD_LIFT = 48;
-const ROW_PUSH = 190;
 const FINGER = 36;
 const PAD = 26;
 const SORT_RAISE = 24;
@@ -31,8 +27,6 @@ const SORT_AT = [0, 0.06, 0.16, 0.26, 0.33, 0.39, 0.49, 0.59, 0.66, 0.72, 0.82, 
 const SORT_X = [0, 0, 1, 1, 0, 0, -1, -1, 0, 0, 0, 0, 0];
 const SORT_Y = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0];
 
-const SHOP_AT = [0, 0.08, 0.22, 0.38, 0.5, 0.58, 0.72, 0.88, 1];
-const SHOP_X = [0, 0, 1, 1, 0, 0, -1, -1, 0];
 
 const useKeyframes = (duration: number, at: number[], values: number[]) => {
   const reduced = useReducedMotion();
@@ -133,35 +127,6 @@ export const SortArt = () => {
   );
 };
 
-export const ShopArt = () => {
-  const skin = useSkin();
-  const C = useCalmColors();
-  const styles = useSkinStyles(createStyles);
-  const name = T.tutorial.samples[1];
-  const x = useKeyframes(SHOP_LOOP_MS, SHOP_AT, SHOP_X);
-
-  const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * ROW_PUSH }] }));
-  const drag = useDerivedValue(() => x.value * ROW_PUSH);
-  const fingerStyle = useAnimatedStyle(() => ({ opacity: Math.abs(x.value) * 0.25 }));
-
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.art}>
-      <View style={styles.slot}>
-        <SwipeUnder drag={drag} side={1} armed={C.shopList.row.swipe.buy} />
-        <SwipeUnder drag={drag} side={-1} armed={C.shopList.row.swipe.later} />
-        <Animated.View style={[styles.row, rowStyle]}>
-          <CText weight="medium" size={skin.type.body}>
-            {name}
-          </CText>
-          <View pointerEvents="none" style={styles.rowFinger}>
-            <Animated.View style={[styles.finger, styles.fingerCentered, fingerStyle]} />
-          </View>
-        </Animated.View>
-      </View>
-    </View>
-  );
-};
-
 const createStyles = (s: Skin, C = calmColors(s)) =>
   StyleSheet.create({
     art: { alignItems: "center", alignSelf: "stretch", paddingBottom: s.spacing.section },
@@ -203,20 +168,4 @@ const createStyles = (s: Skin, C = calmColors(s)) =>
       position: "absolute",
       width: FINGER,
     },
-    slot: {
-      alignSelf: "stretch",
-      borderColor: C.introDemo.rowBorder,
-      borderRadius: s.shape.radius,
-      borderWidth: s.shape.border * 2,
-      overflow: "hidden",
-    },
-    row: {
-      alignItems: "center",
-      backgroundColor: C.shopList.row.fill,
-      flexDirection: "row",
-      minHeight: s.size.row.shop,
-      paddingHorizontal: s.spacing.stack,
-    },
-    rowFinger: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
-    fingerCentered: { backgroundColor: C.text, position: "relative" },
   });
